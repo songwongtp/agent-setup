@@ -45,7 +45,7 @@
         "codex",
         "claude"
       ],
-      "profile": "default"
+      "profile": "development"
     },
     {
       "name": "source-driven-development",
@@ -55,7 +55,7 @@
         "codex",
         "claude"
       ],
-      "profile": "default",
+      "profile": "development",
       "requires": [
         "security-and-hardening"
       ]
@@ -68,6 +68,7 @@
         "codex",
         "claude"
       ],
+      "profile": "security",
       "explicit": true
     },
     {
@@ -78,7 +79,7 @@
         "codex",
         "claude"
       ],
-      "profile": "default"
+      "profile": "architecture"
     },
     {
       "name": "domain-modeling",
@@ -88,7 +89,7 @@
         "codex",
         "claude"
       ],
-      "profile": "default"
+      "profile": "architecture"
     },
     {
       "name": "diagnosing-bugs",
@@ -98,7 +99,7 @@
         "codex",
         "claude"
       ],
-      "profile": "default"
+      "profile": "debugging"
     },
     {
       "name": "improve-codebase-architecture",
@@ -108,7 +109,7 @@
         "codex",
         "claude"
       ],
-      "profile": "default",
+      "profile": "architecture",
       "requires": [
         "codebase-design",
         "domain-modeling",
@@ -146,10 +147,6 @@
         "claude"
       ],
       "profile": "default",
-      "requires": [
-        "ultracave",
-        "megacave"
-      ],
       "explicit": true
     },
     {
@@ -160,6 +157,7 @@
         "codex",
         "claude"
       ],
+      "profile": "caveman-modes",
       "explicit": true
     },
     {
@@ -170,6 +168,7 @@
         "codex",
         "claude"
       ],
+      "profile": "caveman-modes",
       "explicit": true
     },
     {

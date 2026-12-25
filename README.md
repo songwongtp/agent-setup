@@ -12,7 +12,7 @@ cd ~/agent-setup
 ./install.sh --both
 ```
 
-Use `--codex` (the default), `--claude`, or `--both`. The installer installs the custom and curated external skills by default. Repeat `--profile NAME` to opt into additional skills or tools. `--custom-only` skips the default external collection and works offline if no optional profiles are selected.
+Use `--codex` (the default), `--claude`, or `--both`. The default managed installation contains only `sample-planning-flow`, `task-flow`, `archify` and `caveman`. Repeat `--profile NAME` to opt into additional skills or tools. `--custom-only` skips the two default external skills and works offline if no optional profiles are selected.
 
 | Client | Global instructions | Personal skill directory |
 | --- | --- | --- |
@@ -29,16 +29,10 @@ See [Codex skills](https://developers.openai.com/codex/skills) and [Claude Code 
 
 | Default skill | Use |
 | --- | --- |
-| `code-simplification` | Behavior-preserving cleanup and scoped refactoring |
-| `codebase-design` | Design cohesive modules and small behavioral interfaces |
-| `improve-codebase-architecture` | Explicit architecture assessment and design alternatives |
-| `domain-modeling` | Clarify domain terminology and invariants |
-| `diagnosing-bugs` | Reproduce, diagnose, fix and verify bugs |
-| `source-driven-development` | Verify framework behavior against authoritative sources |
 | `archify` | Explicit, local interactive architecture and workflow diagrams (Node.js 18+) |
 | `caveman` | Explicit concise response mode. Say “normal mode” or “stop caveman” to end it. |
 
-Supporting skills `grilling`, `security-and-hardening`, `ultracave`, and `megacave` are included through the manifest's dependencies. Caveman installs only response skills, with normal communication as the default. Its proxy, cloud routing, hooks and telemetry are separate upstream capabilities.
+Neither default external skill requires another installed skill for its basic use. The `caveman-modes` profile enables Caveman's optional `ultracave` and `megacave` aliases. Normal communication is the default. Caveman's proxy, cloud routing, hooks and telemetry are separate upstream capabilities.
 
 The installed copies preserve upstream guidance and resources. The installer strips `allowed-tools` and `effort` frontmatter that could grant tool permissions or alter reasoning effort in Claude Code. Explicit-only skills carry both Claude's `disable-model-invocation` and Codex's `agents/openai.yaml` invocation policy. Archify is explicit-only and its managed instructions use local commands with update checks disabled. Its primary license is Apache-2.0 with MIT and third-party notices included. Addy Osmani and Matt Pocock's skills are MIT, and Caveman's repository includes Apache-2.0 and MIT licenses. See the pinned upstream license files in each installed copy for exact terms.
 
@@ -50,13 +44,16 @@ The installed copies preserve upstream guidance and resources. The installer str
 
 | Profile | Skills |
 | --- | --- |
-| `testing` | Matt Pocock's `tdd`, Trail of Bits' `property-based-testing` |
-| `architecture` | `grill-with-docs` and its supporting design and interview skills |
-| `specialists` | `testing` and `architecture` plus Addy Osmani's `context-engineering` and `spec-to-code-compliance` |
-| `security` | Trail of Bits' `sharp-edges`, `supply-chain-risk-auditor`, and a bounded defensive `security-audit` entry point |
+| `development` | `code-simplification`, `source-driven-development`, and its required `security-and-hardening` support |
+| `architecture` | `codebase-design`, `domain-modeling`, `improve-codebase-architecture`, `grill-with-docs`, and their shared `grilling` support |
+| `debugging` | `diagnosing-bugs` |
+| `testing` | `tdd`, `property-based-testing`, and the `codebase-design` dependency |
+| `specialists` | `development`, `architecture`, `debugging` and `testing` plus `context-engineering` and `spec-to-code-compliance` |
+| `security` | `security-and-hardening`, `sharp-edges`, `supply-chain-risk-auditor`, and a bounded defensive `security-audit` entry point |
+| `caveman-modes` | Caveman's alternate `ultracave` and `megacave` response modes |
 | `tokenop` | TokenOp's `token-budget` skill and bundled Python CLI |
 
-Specialist skills are explicit-only. Use an existing project design record or planning convention where appropriate. The default architecture skill is available independently; the architecture profile adds the deeper interview. `tdd`'s optional review-stage guidance uses the current task-flow review process when it is active.
+The manifest installs required supporting skills automatically and deduplicates skills shared across profiles. Full architecture assessments, defensive security reviews and deep interviews remain explicitly invoked. Use an existing project design record or planning convention where appropriate. `tdd`'s optional review-stage guidance uses the current task-flow review process when it is active.
 
 The Trail of Bits specification checker is a portable, read-only adapter with the pinned upstream skill as a reference. The upstream's namespaced Claude plugin workflow is host-specific; the portable entry point checks requirements and can request authorized independent confirmation. The Cloudflare-based `security-audit` entry point uses the pinned upstream threat-model guide for an explicit, scoped static defensive assessment. Its multi-agent vulnerability discovery and reproduction harness is outside this setup. Trail of Bits material is CC-BY-SA-4.0 and Cloudflare material is MIT, with upstream attribution and license files retained. The supply-chain collector requires its documented Python and `uv` tooling, network access for advisory lookups, and optional authenticated `gh` access. Obtain authorization for project data or package names disclosed outside the local client.
 
@@ -96,6 +93,8 @@ Measure whole-session usage and task success before adopting an optimizer. Estab
 
 In Codex, invoke `$sample-planning-flow` or `$task-flow`. In Claude Code, invoke `/sample-planning-flow` or `/task-flow`. Both clients load the same `SKILL.md` files, with explicit invocation enforced for task-flow by client-specific metadata inside the shared skill. Codex implements task-flow at `xhigh`. Claude Code can implement natively after you explicitly confirm its current model and effort for each run. Both retain the authenticated Codex CLI for the council, independent Astra review, Luna approval, review convergence, explicit brief/plan approval and separate merge approval. The owner's standing reviewer authorization remains in `AGENTS.md`.
 
+Both workflows include their own source-verification, risk and evidence guidance. Task-flow includes bug reproduction, root-cause diagnosis, regression verification and simplification before review. They work with the two custom skills alone.
+
 The workflows require the current authenticated Codex CLI and model access, Python 3.9+, Git and authenticated GitHub access (using `gh` when appropriate). Rex and `jq` support the Luna approval tab. The current terminal is the fallback without Rex. Claude Code requires its own authenticated client for native implementation. If a selected model or required permission is unavailable, follow the corresponding workflow's stop or approval procedure.
 
 ## Updates, adding skills and recovery
@@ -108,7 +107,7 @@ git pull --ff-only
 ./install.sh --both --profile testing --profile rtk
 ```
 
-Custom skill contents and global instructions update through existing symlinks immediately. Reinstall to apply a changed manifest or new skill directory. The profile flags describe the desired selection for the clients in this run. Unselected managed external links for those clients and unselected local tool launchers are removed, while previously fetched versions remain cached. Re-select a profile to enable it again. The `.managed/bin/` selection is shared by the checkout. To keep only custom skills, use `./install.sh --both --custom-only`.
+Custom skill contents and global instructions update through existing symlinks immediately. Reinstall to apply a changed manifest or new skill directory. The profile flags describe the desired selection for the clients in this run. Run `./install.sh --both` to return both clients to the four default skills. Only unselected links pointing into this checkout's managed skill cache and unselected managed tool launchers are removed. Their cached contents and unrelated installations are preserved. Re-select a profile to enable it again. The `.managed/bin/` selection is shared by the checkout. To keep only custom skills, use `./install.sh --both --custom-only`.
 
 To add a custom skill, create `skills/<name>/SKILL.md` with `name` and `description` YAML frontmatter and include its helpers and references. Reinstall and verify discovery. To add or update an external skill, inspect its upstream license, supported clients, resources and permissions, update the pinned source and skill entry in the manifest, then run the installer and tests. Update tool versions together with their release digests and dependency locks. Commit only reviewed configuration and code, and use Conventional Commits. Never commit downloaded skills, tool caches, credentials, machine-specific settings, session history or private project material.
 
@@ -130,9 +129,9 @@ Use the original `CODEX_HOME` when customized. For skills, restore the entire di
 python3 -m unittest discover -s tests -v
 ```
 
-The tests use isolated homes and a local Git upstream to exercise pinned revisions, dependencies, both client layouts, backup preservation, repeatability, profile changes and checksum failure recovery. Workflow fixtures check planner evidence, model arguments and approval-report validation.
+The tests use isolated homes and local Git upstreams to exercise the exact four-skill default, optional profile selection and dependency resolution, pinned revisions, both client layouts, backup preservation, repeatability, safe pruning of managed links and checksum failure recovery. Workflow fixtures check planner evidence, model arguments and approval-report validation.
 
-For the pinned collection, an isolated macOS arm64 installation of all profiles exposed 23 managed skills in both Codex and Claude Code. All five optional CLI version checks passed. A live Codex `codebase-design` prompt and a live Claude Code `/caveman` prompt completed successfully on harmless examples. Archify's architecture guide and TokenOp's bundled command were also exercised. Full live planning and task-flow acceptance runs still require an approved disposable task with the normal approval gates.
+On macOS arm64, an isolated installation exposed exactly four default managed skills in both Codex and Claude Code's discovery results. Installing all optional profiles exposed 23 shared skills, and all five optional CLI version checks passed. Reinstalling the default removed optional managed links while preserving unrelated directories and cached versions. Earlier live Codex `codebase-design` and Claude Code `/caveman` prompts completed successfully on harmless examples. Archify's architecture guide and TokenOp's bundled command were also exercised. Full live planning and task-flow acceptance runs still require an approved disposable task with the normal approval gates.
 
 The installation code supports macOS and Linux on Unix filesystems. Prebuilt tool assets are selected for arm64 and x86-64. Linux Headroom wheels require a compatible manylinux 2.28 runtime and CodeGraph's standalone Linux bundle requires its supported runtime. WSL should use the Linux filesystem and the relevant Linux client and tool prerequisites. Linux and WSL execution remain unverified. Optional upstream integrations and model workflows may have additional requirements documented by those projects.
 

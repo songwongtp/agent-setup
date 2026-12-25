@@ -80,6 +80,9 @@ def normalize_skill(directory, explicit):
         body = ("\nFor local managed use, set `ARCHIFY_UPDATE_CHECK_DISABLED=1` and "
                 "`ARCHIFY_UPDATE_NOTICE_DISABLED=1` on Archify commands. Use local diagrams "
                 "on request. Ask before enabling external integrations or publishing artifacts.\n" + body)
+    elif directory.name == "caveman":
+        body = ("\nThe `ultracave` and `megacave` aliases are optional. If the requested alias is "
+                "unavailable, explain that it requires the `caveman-modes` profile and retain the current mode.\n" + body)
     skill.write_text("---\n" + header.rstrip() + "\n---\n" + body)
 
 

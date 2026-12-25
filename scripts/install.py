@@ -124,7 +124,7 @@ def main():
     args = parser.parse_args()
     selected_profiles = set(args.profile)
     if "specialists" in selected_profiles:
-        selected_profiles.update(("testing", "architecture"))
+        selected_profiles.update(("development", "architecture", "debugging", "testing"))
     if not args.custom_only:
         selected_profiles.add("default")
     installer = Installer(REPO, Path.home())
