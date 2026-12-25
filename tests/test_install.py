@@ -1,7 +1,10 @@
+import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import unittest
 
@@ -19,7 +22,10 @@ class InstallTests(unittest.TestCase):
         self.repo.mkdir()
         for name in ("install.sh", "AGENTS.md"):
             shutil.copy2(REPO / name, self.repo / name)
-        shutil.copytree(REPO / "skills", self.repo / "skills")
+        for directory in ("skills", "scripts", "external-adapters"):
+            shutil.copytree(REPO / directory, self.repo / directory)
+        self.manifest = {"sources": {}, "skills": [], "tools": {}}
+        self.write_manifest()
         self.env = dict(os.environ, HOME=str(self.home))
         self.env.pop("CODEX_HOME", None)
 
@@ -29,6 +35,9 @@ class InstallTests(unittest.TestCase):
             env=self.env, capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def write_manifest(self):
+        (self.repo / "external-skills.json").write_text(json.dumps(self.manifest))
 
     def assert_link(self, path, source):
         self.assertTrue(path.is_symlink(), path)
@@ -103,6 +112,91 @@ class InstallTests(unittest.TestCase):
         self.assert_link(self.home / ".agents/skills/task-flow", "skills/task-flow")
         self.assert_link(claude / "skills/task-flow", "skills/task-flow")
         self.assertEqual(list((self.home / ".agent-setup-backups").iterdir()), [backup])
+
+    def test_pinned_skills_dependencies_profiles_and_revision_update(self):
+        upstream = self.repo.parent / "fixture upstream"
+        upstream.mkdir()
+        subprocess.run(["git", "init", "-q", str(upstream)], check=True)
+        (upstream / "LICENSE").write_text("Fixture license")
+        for name in ("primary", "support", "specialist"):
+            directory = upstream / name
+            directory.mkdir()
+            (directory / "SKILL.md").write_text(f"---\nname: {name}\ndescription: Fixture\nallowed-tools: Bash\n---\nFirst revision\n")
+            (directory / "resource.md").write_text("Required resource")
+
+        def commit():
+            subprocess.run(["git", "-C", str(upstream), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(upstream), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture"], check=True)
+            return subprocess.check_output(["git", "-C", str(upstream), "rev-parse", "HEAD"], text=True).strip()
+
+        first = commit()
+        (upstream / "primary/SKILL.md").write_text("---\nname: primary\ndescription: Fixture\n---\nSecond revision\n")
+        second = commit()
+        self.manifest["sources"]["fixture"] = {"repository": upstream.as_uri(), "revision": first, "license": "MIT"}
+        self.manifest["skills"] = [
+            {"name": "primary", "source": "fixture", "path": "primary", "profile": "default", "clients": ["codex", "claude"], "requires": ["support"], "explicit": True},
+            {"name": "support", "source": "fixture", "path": "support", "clients": ["codex", "claude"]},
+            {"name": "specialist", "source": "fixture", "path": "specialist", "profile": "specialists", "clients": ["codex"]},
+        ]
+        self.write_manifest()
+        self.install("--both", "--profile", "specialists")
+        primary = self.home / ".agents/skills/primary"
+        original = primary.resolve()
+        self.assertIn(first, str(original))
+        self.assertEqual(primary.resolve(), (self.home / ".claude/skills/primary").resolve())
+        self.assertIn("First revision", (primary / "SKILL.md").read_text())
+        self.assertNotIn("allowed-tools", (primary / "SKILL.md").read_text())
+        self.assertIn("disable-model-invocation: true", (primary / "SKILL.md").read_text())
+        self.assertIn("allow_implicit_invocation: false", (primary / "agents/openai.yaml").read_text())
+        self.assertEqual((primary / "resource.md").read_text(), "Required resource")
+        self.assertEqual((primary / "UPSTREAM-LICENSE").read_text(), "Fixture license")
+        self.assertTrue((self.home / ".agents/skills/support").is_symlink())
+        self.assertTrue((self.home / ".agents/skills/specialist").is_symlink())
+        self.assertFalse((self.home / ".claude/skills/specialist").exists())
+
+        self.install("--both", "--profile", "specialists")
+        self.assertEqual(primary.resolve(), original)
+        self.manifest["sources"]["fixture"]["revision"] = second
+        self.write_manifest()
+        self.install("--both")
+        self.assertIn(second, str(primary.resolve()))
+        self.assertIn("Second revision", (primary / "SKILL.md").read_text())
+        self.assertEqual(primary.resolve(), (self.home / ".claude/skills/primary").resolve())
+        self.assertFalse((self.home / ".agents/skills/specialist").is_symlink())
+        self.assertFalse((self.home / ".agent-setup-backups").exists())
+        self.install("--both", "--custom-only")
+        self.assertFalse(primary.is_symlink())
+        self.assertFalse((self.home / ".claude/skills/primary").is_symlink())
+        self.assert_link(self.home / ".agents/skills/task-flow", "skills/task-flow")
+
+    def test_archive_tool_checksum_profile_and_environment(self):
+        upstream = self.repo.parent / "releases/download/v1"
+        upstream.mkdir(parents=True)
+        command = self.repo.parent / "fixture-tool"
+        command.write_text('#!/bin/sh\nprintf "%s" "$FIXTURE_TELEMETRY"\n')
+        command.chmod(0o755)
+        archive = upstream / "fixture.tar.gz"
+        with tarfile.open(archive, "w:gz") as bundle:
+            bundle.add(command, arcname="fixture-tool")
+        checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
+        self.manifest["tools"]["fixture"] = {
+            "repository": self.repo.parent.as_uri(), "version": "v1", "method": "archive", "entry": "fixture-tool",
+            "assets": {"any": {"file": archive.name, "sha256": checksum}}, "environment": {"FIXTURE_TELEMETRY": "off"},
+        }
+        self.write_manifest()
+        self.install("--profile", "fixture")
+        launcher = self.repo / ".managed/bin/fixture"
+        self.assertEqual(subprocess.check_output([str(launcher)], text=True), "off")
+        self.install("--profile", "fixture")
+        self.assertEqual(subprocess.check_output([str(launcher)], text=True), "off")
+        self.manifest["tools"]["fixture"]["assets"]["any"]["sha256"] = "0" * 64
+        self.write_manifest()
+        failed = subprocess.run([str(self.repo / "install.sh"), "--profile", "fixture"], env=self.env, capture_output=True, text=True)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("Checksum mismatch", failed.stderr)
+        self.assertEqual(subprocess.check_output([str(launcher)], text=True), "off")
+        self.install()
+        self.assertFalse(launcher.exists())
 
 
 if __name__ == "__main__":

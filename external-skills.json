@@ -1,0 +1,403 @@
+{
+  "sources": {
+    "addy": {
+      "repository": "https://github.com/addyosmani/agent-skills.git",
+      "revision": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "license": "MIT"
+    },
+    "matt": {
+      "repository": "https://github.com/mattpocock/skills.git",
+      "revision": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "license": "MIT"
+    },
+    "archify": {
+      "repository": "https://github.com/tt-a1i/archify.git",
+      "revision": "f12ba73ab145b6461fd81f23adfa4c603d2d16f8",
+      "license": "Apache-2.0 (historical MIT grants and third-party notices)"
+    },
+    "caveman": {
+      "repository": "https://github.com/JuliusBrussee/caveman.git",
+      "revision": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+      "license": "Apache-2.0 (historical MIT grants and third-party notices)"
+    },
+    "trail": {
+      "repository": "https://github.com/trailofbits/skills.git",
+      "revision": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "license": "CC-BY-SA-4.0"
+    },
+    "cloudflare": {
+      "repository": "https://github.com/cloudflare/security-audit-skill.git",
+      "revision": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
+      "license": "MIT"
+    },
+    "tokenop": {
+      "repository": "https://github.com/arjunkshah/token-skill.git",
+      "revision": "9a94006387fdfae4e906711de0f3a34719f3193e",
+      "license": "MIT"
+    }
+  },
+  "skills": [
+    {
+      "name": "code-simplification",
+      "source": "addy",
+      "path": "skills/code-simplification",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "default"
+    },
+    {
+      "name": "source-driven-development",
+      "source": "addy",
+      "path": "skills/source-driven-development",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "default",
+      "requires": [
+        "security-and-hardening"
+      ]
+    },
+    {
+      "name": "security-and-hardening",
+      "source": "addy",
+      "path": "skills/security-and-hardening",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "explicit": true
+    },
+    {
+      "name": "codebase-design",
+      "source": "matt",
+      "path": "skills/engineering/codebase-design",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "default"
+    },
+    {
+      "name": "domain-modeling",
+      "source": "matt",
+      "path": "skills/engineering/domain-modeling",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "default"
+    },
+    {
+      "name": "diagnosing-bugs",
+      "source": "matt",
+      "path": "skills/engineering/diagnosing-bugs",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "default"
+    },
+    {
+      "name": "improve-codebase-architecture",
+      "source": "matt",
+      "path": "skills/engineering/improve-codebase-architecture",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "default",
+      "requires": [
+        "codebase-design",
+        "domain-modeling",
+        "grilling"
+      ],
+      "explicit": true
+    },
+    {
+      "name": "grilling",
+      "source": "matt",
+      "path": "skills/productivity/grilling",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "explicit": true
+    },
+    {
+      "name": "archify",
+      "source": "archify",
+      "path": "archify",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "default",
+      "explicit": true
+    },
+    {
+      "name": "caveman",
+      "source": "caveman",
+      "path": "skills/caveman",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "default",
+      "requires": [
+        "ultracave",
+        "megacave"
+      ],
+      "explicit": true
+    },
+    {
+      "name": "ultracave",
+      "source": "caveman",
+      "path": "skills/ultracave",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "explicit": true
+    },
+    {
+      "name": "megacave",
+      "source": "caveman",
+      "path": "skills/megacave",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "explicit": true
+    },
+    {
+      "name": "context-engineering",
+      "source": "addy",
+      "path": "skills/context-engineering",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "specialists",
+      "explicit": true
+    },
+    {
+      "name": "tdd",
+      "source": "matt",
+      "path": "skills/engineering/tdd",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "testing",
+      "requires": [
+        "codebase-design"
+      ],
+      "explicit": true
+    },
+    {
+      "name": "grill-with-docs",
+      "source": "matt",
+      "path": "skills/engineering/grill-with-docs",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "architecture",
+      "requires": [
+        "grilling",
+        "domain-modeling"
+      ],
+      "explicit": true
+    },
+    {
+      "name": "sharp-edges",
+      "source": "trail",
+      "path": "plugins/sharp-edges/skills/sharp-edges",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "security",
+      "explicit": true
+    },
+    {
+      "name": "property-based-testing",
+      "source": "trail",
+      "path": "plugins/property-based-testing/skills/property-based-testing",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "testing",
+      "explicit": true
+    },
+    {
+      "name": "supply-chain-risk-auditor",
+      "source": "trail",
+      "path": "plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "security",
+      "explicit": true
+    },
+    {
+      "name": "spec-to-code-compliance",
+      "source": "trail",
+      "path": "plugins/spec-to-code-compliance/skills/spec-to-code-compliance",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "specialists",
+      "explicit": true,
+      "adapter": "external-adapters/spec-to-code-compliance.md"
+    },
+    {
+      "name": "security-audit",
+      "source": "cloudflare",
+      "path": "skills/security-audit/THREAT-MODEL.md",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "security",
+      "explicit": true,
+      "adapter": "external-adapters/security-audit.md"
+    },
+    {
+      "name": "token-budget",
+      "source": "tokenop",
+      "path": "skills/token-budget",
+      "clients": [
+        "codex",
+        "claude"
+      ],
+      "profile": "tokenop",
+      "explicit": true
+    }
+  ],
+  "tools": {
+    "rtk": {
+      "repository": "https://github.com/rtk-ai/rtk",
+      "version": "v1.4.0",
+      "license": "Apache-2.0 + BUSL-1.1 engine additional use grant",
+      "method": "archive",
+      "entry": "rtk",
+      "assets": {
+        "darwin-arm64": {
+          "file": "rtk-aarch64-apple-darwin.tar.gz",
+          "sha256": "fc29c0490326f1a165283f5cab5a33f41849f13f1b1aec9f163dcab4715c7044"
+        },
+        "darwin-x64": {
+          "file": "rtk-x86_64-apple-darwin.tar.gz",
+          "sha256": "f80213989170874ca32b41a719eeebd8060ed4ce625db27204714f1efdaccb62"
+        },
+        "linux-arm64": {
+          "file": "rtk-aarch64-unknown-linux-musl.tar.gz",
+          "sha256": "ecea6d948997175637c118f5a083353276cd7f5e9e83b14bf687083121473167"
+        },
+        "linux-x64": {
+          "file": "rtk-x86_64-unknown-linux-musl.tar.gz",
+          "sha256": "de84bd34266d0bcf78b7a33c94e603611ad29df3eacf8cc24cec411466d141c9"
+        }
+      },
+      "environment": {
+        "RTK_TELEMETRY_DISABLED": "1"
+      }
+    },
+    "codegraph": {
+      "repository": "https://github.com/colbymchenry/codegraph",
+      "version": "v1.6.7",
+      "license": "MIT",
+      "method": "archive",
+      "entry": "codegraph-{platform}/bin/codegraph",
+      "assets": {
+        "darwin-arm64": {
+          "file": "codegraph-darwin-arm64.tar.gz",
+          "sha256": "76ed0835ec605ee7c3542325c33af358e53f75db9280eae1eea6636f62f7542e"
+        },
+        "darwin-x64": {
+          "file": "codegraph-darwin-x64.tar.gz",
+          "sha256": "7948dfea4a74d63bfb68c700091de89dbd372e76c47ba9ce56fecb021afa430e"
+        },
+        "linux-arm64": {
+          "file": "codegraph-linux-arm64.tar.gz",
+          "sha256": "bc1628a1c1aed58db08976fcbf7f297c9a166b6a112c09ca08c588549c4e4dec"
+        },
+        "linux-x64": {
+          "file": "codegraph-linux-x64.tar.gz",
+          "sha256": "55910bef8053997c5ffd0224e87d6543a498f0ad7ac320458fb33df662217a16"
+        }
+      },
+      "environment": {
+        "CODEGRAPH_TELEMETRY": "0",
+        "DO_NOT_TRACK": "1"
+      }
+    },
+    "context-mode": {
+      "repository": "https://github.com/mksglu/context-mode",
+      "version": "v2.2.24",
+      "license": "Elastic-2.0",
+      "method": "archive",
+      "entry": "cli.mjs",
+      "assets": {
+        "any": {
+          "file": "context-mode.tar.gz",
+          "sha256": "c1d56716f5cf6f7b059a22bd32ddf4f42aefe97986b29f8d7e9591e870c72db2"
+        }
+      },
+      "environment": {},
+      "interpreter": "node"
+    },
+    "headroom": {
+      "repository": "https://github.com/headroomlabs-ai/headroom",
+      "version": "0.46.0",
+      "license": "Apache-2.0",
+      "method": "pip",
+      "package": "headroom-ai",
+      "entry": "venv/bin/headroom",
+      "environment": {
+        "HEADROOM_TELEMETRY": "off",
+        "HEADROOM_BEACON": "off",
+        "DO_NOT_TRACK": "1"
+      },
+      "lock": "locks/headroom.txt",
+      "assets": {
+        "darwin-arm64": {
+          "file": "headroom_ai-0.46.0-cp310-abi3-macosx_11_0_arm64.whl",
+          "sha256": "6ffb61605c699c251fdbf2a7382c68568869e13565fa3b88961717775fa6e7e1"
+        },
+        "darwin-x64": {
+          "file": "headroom_ai-0.46.0-cp310-abi3-macosx_10_12_x86_64.whl",
+          "sha256": "f98c03fe5b890e37bc35025497a45c7f71da81afc42e1a8f51a3b1b388572b83"
+        },
+        "linux-arm64": {
+          "file": "headroom_ai-0.46.0-cp310-abi3-manylinux_2_28_aarch64.whl",
+          "sha256": "84792b7b07798e908ad2d9052195bdfb1ddefa5d86a02015cc9e36c39bedbe5a"
+        },
+        "linux-x64": {
+          "file": "headroom_ai-0.46.0-cp310-abi3-manylinux_2_28_x86_64.whl",
+          "sha256": "1302146234c4f8ba4c533b3d70bcfc200ecbf001d7197563545d77ed443c574c"
+        }
+      },
+      "tag": "v0.46.0"
+    },
+    "ccusage": {
+      "repository": "https://github.com/ccusage/ccusage",
+      "version": "20.1.4",
+      "license": "MIT",
+      "method": "npm",
+      "package": "ccusage",
+      "entry": "node_modules/.bin/ccusage",
+      "environment": {
+        "DO_NOT_TRACK": "1"
+      },
+      "lock": "locks/ccusage"
+    }
+  }
+}

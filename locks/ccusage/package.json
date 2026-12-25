@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "ccusage": "20.1.4"
+  },
+  "name": "agent-setup-ccusage",
+  "private": true
+}
