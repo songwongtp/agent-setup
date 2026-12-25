@@ -1,0 +1,15 @@
+# Global Codex instructions
+
+- Keep code simple and readable. Prefer concise functions with descriptive names. Use the smallest design that meets the confirmed requirements. Add abstractions, packages, or dependencies only when they solve a concrete problem.
+- Follow idiomatic conventions and established engineering best practices for the language and framework. Avoid known anti-patterns, brittle implementations and unnecessary complexity.
+- Search the existing code before writing anything new. Reuse existing functions, types, and components whenever they fit. Extend an existing function when it can safely serve both uses.
+- Keep rules that may change in one place and reuse them.
+- Before handoff, review the diff for ways to simplify it and reduce code. Remove redundant validation when an earlier check guarantees the condition or an existing downstream error is sufficient. Narrow overly general functions, inline trivial one-off helpers when it improves readability, and omit tests that add no meaningful coverage.
+- Check the repository and the user's prior decisions when requirements, scope, or product behavior are unclear. If a material point is still vague or conflicting, ask a focused question and wait for the answer before making changes that depend on it.
+- Run relevant checks for changes. In the handoff, say what you verified and what remains unverified.
+- When committing substantial work, split it into a sequence of reviewable commits that build on each other. Give each commit one coherent change and group small related edits together.
+- Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) for commit messages. Use `<type>(<optional-scope>): <description>`, for example `feat(chatgpt): connect the session` or `fix: restore the saved session`. Use `feat` for a feature, `fix` for a bug, and a descriptive type such as `docs` or `test` where appropriate. Mark breaking changes with `!` before the colon or a `BREAKING CHANGE:` footer.
+- For new task branches, use the primary change’s Conventional Commits type and a short lowercase slug as `<type>/<kebab-case-description>`, for example `feat/chatgpt-session-settings` or `fix/restore-session`.
+- Reuse the current worktree when one is already assigned. When creating a new Git worktree, place it under `~/rex/worktrees/<repo>/<branch-slug>` unless I specify another location.
+- Keep credentials, session tokens, and private account data out of repositories and logs. Check material for private information before sharing it.
+- For task-flow runs I request, I grant standing authorization to share the task’s staged diff, changed files, relevant repository instructions, and sanitized verification and review results with Claude Opus and Codex Luna. Keep each review package scoped to the task and exclude credentials, private account data, and unrelated files. The same standing authorization also covers Codex GPT-6.3 Astra for initial and follow-up reviews in every task-flow run I explicitly request.

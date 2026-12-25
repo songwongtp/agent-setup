@@ -1,0 +1,6 @@
+interface:
+  display_name: "Task Flow"
+  short_description: "Implement, review, and open a pull request"
+
+policy:
+  allow_implicit_invocation: false
