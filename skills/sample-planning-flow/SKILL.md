@@ -15,11 +15,11 @@ Use the current project and its accepted scope. Deliver a saved brief and an app
 
 ## Run the council
 
-Use [the local agent runner](scripts/run_agent.py) with Python 3 and the signed-in `codex` CLI. Resolve its path relative to this skill. Pass a prompt on standard input and capture the reply in an isolated temporary file.
+Use [the local agent runner](scripts/run_agent.py) with Python 3 and the signed-in `codex` CLI. Resolve its path relative to this skill. Pass prompts on standard input and save replies separately. Use a unique call directory beneath an existing private evidence directory outside public Git history. The runner retains the exact CLI command, raw stdout, stderr, exit or timeout status, and available final reply there. Use a different directory for every planner and critique or revision round.
 
 ```sh
-python3 "$skill_dir/scripts/run_agent.py" codex --model gpt-6.2-sol --reasoning-effort xhigh < "$planner_prompt" > "$planner_draft"
-python3 "$skill_dir/scripts/run_agent.py" codex --model gpt-6.3-astra --reasoning-effort xhigh < "$critic_prompt" > "$critique"
+python3 "$skill_dir/scripts/run_agent.py" codex --model gpt-6.2-sol --reasoning-effort xhigh --evidence-dir "$evidence_dir/planner-1" < "$planner_prompt" > "$planner_draft"
+python3 "$skill_dir/scripts/run_agent.py" codex --model gpt-6.3-astra --reasoning-effort xhigh --evidence-dir "$evidence_dir/critic-1" < "$critic_prompt" > "$critique"
 ```
 
 1. Start three independent GPT-6.2 Sol planner calls at `xhigh` with the same approved brief, evidence packet, and output expectations. They can run in parallel. Keep initial drafts independent. Ask each to consider viable designs, recommend an approach, and describe PR-sized tasks with dependencies, tests, impact, risks, and consequential trade-offs. For shared code, identify affected packages, responsibilities, state ownership, invariants and dependency direction. Prefer small interfaces that encapsulate behavior and use the project's domain terminology. Apply the task-sizing criteria below to every draft.
@@ -41,6 +41,6 @@ For a small handoff check, use one planner and one critic. For a larger review, 
 
 Synthesize the chosen approach into one human-readable plan. Record the design choice, important trade-offs and risks. Include each task's outcome, scope and material exclusions, owned packages or contracts when relevant, expected PR impact and rationale, implementation and verification complexity, acceptance criteria, verification, and prerequisites. When tasks share code, include the agreed package boundaries, the key types or interfaces they share, and which PR introduces each contract and which depend on it. Keep implementation detail to the decisions and contracts needed for compatible work.
 
-Check the plan against the approved brief, task sizing and acceptance criteria. Verify consistent contracts, genuine prerequisites, incremental verification, and a dependency graph without missing links or cycles. Use the project's task ID convention. In Workflow Manager, assign initial IDs by dependency level and saved plan order and keep assigned IDs stable across revisions. Generate a top-down graph from the final plan only. If requested, use an installed Archify skill for an additional local interactive diagram and check its task IDs and edges against the same final plan.
+Check the plan against the approved brief, task sizing and acceptance criteria. Verify consistent contracts, genuine prerequisites, incremental verification, and a dependency graph without missing links or cycles. Use the project's task ID convention. In Workflow Manager, assign initial IDs by dependency level and saved plan order and keep assigned IDs stable across revisions. Generate a top-down Mermaid dependency graph from the final plan only. If requested, use an installed Archify skill for an additional local interactive diagram and check its task IDs and edges against the same final plan.
 
-Save the plan beside its brief. In Rex or Codex, show the path and summarize any requirements changes since brief approval. Present the saved plan for explicit approval. After approval, the user can invoke `task-flow` on a selected task. Remove temporary handoff files after the run ends.
+Save the plan beside its brief. In Rex or Codex, show the path and summarize any requirements changes since brief approval. Present the saved plan for explicit approval. After approval, the user can invoke `task-flow` on a selected task. Retain the authorized raw evidence privately for review and recovery, and remove disposable handoff files once they are no longer needed. Keep summaries focused on decisions, outcomes and unresolved questions.

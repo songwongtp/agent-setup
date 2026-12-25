@@ -21,7 +21,7 @@ VERDICTS = {
 }
 HEADINGS = {
     "astra": REVIEW_HEADINGS,
-    "luna": ("## Reasons", "## Unmet criteria", "## Remaining risks"),
+    "luna": ("## PR summary", "## Reasons", "## Unmet criteria", "## Remaining risks"),
     "opus": REVIEW_HEADINGS,
 }
 TITLES = {"astra": "Astra Review", "luna": "Luna Approval", "opus": "Opus Review"}
