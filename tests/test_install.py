@@ -19,8 +19,7 @@ class InstallTests(unittest.TestCase):
         self.repo.mkdir()
         for name in ("install.sh", "AGENTS.md"):
             shutil.copy2(REPO / name, self.repo / name)
-        for directory in ("skills", "claude"):
-            shutil.copytree(REPO / directory, self.repo / directory)
+        shutil.copytree(REPO / "skills", self.repo / "skills")
         self.env = dict(os.environ, HOME=str(self.home))
         self.env.pop("CODEX_HOME", None)
 
@@ -95,14 +94,14 @@ class InstallTests(unittest.TestCase):
         self.assertFalse((self.home / ".codex").exists())
         self.assert_link(claude / "CLAUDE.md", "AGENTS.md")
         self.assert_link(claude / "skills/sample-planning-flow", "skills/sample-planning-flow")
-        self.assert_link(claude / "skills/task-flow", "claude/skills/task-flow")
+        self.assert_link(claude / "skills/task-flow", "skills/task-flow")
         backup, = (self.home / ".agent-setup-backups").iterdir()
         self.assertEqual((backup / "claude/CLAUDE.md").read_text(), "Previous Claude instructions")
 
         self.install("--both")
         self.assert_link(self.home / ".codex/AGENTS.md", "AGENTS.md")
         self.assert_link(self.home / ".agents/skills/task-flow", "skills/task-flow")
-        self.assert_link(claude / "skills/task-flow", "claude/skills/task-flow")
+        self.assert_link(claude / "skills/task-flow", "skills/task-flow")
         self.assertEqual(list((self.home / ".agent-setup-backups").iterdir()), [backup])
 
 

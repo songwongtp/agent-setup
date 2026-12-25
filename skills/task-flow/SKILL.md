@@ -1,20 +1,21 @@
 ---
 name: task-flow
 description: Implement, verify, and independently review changes, then open a pull request after Luna returns a verdict. Flag pull requests that need human review. Use only when explicitly requested.
+disable-model-invocation: true
 ---
 
 # Task Flow
 
 ## Roles
 
-- Implementer: current Codex session at `xhigh` reasoning effort.
+- Implementer: current Codex session at `xhigh` reasoning effort, or current Claude Code session using its explicitly approved model and effort for this run.
 - Reviewer: independent, read-only Codex session using GPT-6.3 Astra at `xhigh` reasoning effort.
 - Approver: independent Codex session using GPT-6 Luna at `xhigh` reasoning effort.
-- Orchestrator: current Codex session.
+- Orchestrator: current client session.
 
 ## Execution Rules
 
-- Use `xhigh` reasoning effort for implementation, review, and final approval. If the implementing session needs an effort change, have the user select Extra high with `/model` before implementation.
+- In Codex, use `xhigh` reasoning effort for implementation. If the implementing session needs an effort change, have the user select Extra high with `/model` before implementation. In Claude Code, obtain explicit user approval of the current Claude model and effort for each run before implementation. If they cannot be determined, ask the user to select and confirm them. Record the approved model and effort, and obtain approval again before changing either. Use the authenticated Codex CLI with the specified Astra and Luna models at `xhigh` for all independent review and approval, regardless of the implementing client.
 - Execute the entire workflow automatically once invoked.
 - Do not require the user to manually invoke individual stages.
 - Follow all applicable global and repository instructions.
@@ -37,7 +38,7 @@ description: Implement, verify, and independently review changes, then open a pu
 3. Clarify requirements only when materially ambiguous. If a material split or scope change is necessary, propose it for approval before dependent implementation.
 4. Implement the smallest cohesive change that satisfies the approved task in verifiable increments. Exercise uncertain dependencies early, and integrate through existing interfaces as work progresses. Keep state ownership and invariants clear, use the project's terminology, and keep interfaces small. Fix directly affected existing behavior when needed for acceptance; record unrelated defects separately.
 5. Test observable behavior through the appropriate entry points, using independent expected results. Cover important error, retry and state-transition invariants where relevant. Use focused regressions for changed behavior and retain any required broader checks for final verification.
-6. Before independent review, inspect the diff against the global simplification guidance. Remove needless indirection, duplicate rules, and redundant checks where existing guarantees suffice. Preserve observable behavior, errors, side effects, ordering and invariants. Keep the change idiomatic and scoped to the task.
+6. Before independent review, inspect the diff against the global simplification guidance. Consult the installed `code-simplification` skill where useful, within the approved scope and existing review gates. Remove needless indirection, duplicate rules, and redundant checks where existing guarantees suffice. Preserve observable behavior, errors, side effects, ordering and invariants. Keep the change idiomatic and scoped to the task.
 7. Run relevant tests, lint and build checks on the resulting implementation. Record verification results with the tested patch or revision, including unverified acceptance criteria.
 
 Do not proceed to review while required verification checks are failing.
