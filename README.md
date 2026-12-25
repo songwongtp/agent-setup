@@ -21,6 +21,8 @@ The default installs Codex. Use `./install.sh --claude` for Claude Code or `./in
 
 The installer creates absolute symlinks to this checkout. For Codex, it retains an existing skill in the older Codex-home location when there is no copy in the shared skills directory. If both locations contain the same managed skill name, it uses the shared location and backs up the duplicate. For Claude Code, `task-flow` uses a small explicit-invocation adapter that delegates to the canonical Codex workflow.
 
+The discovery conventions are documented in [Codex skills](https://developers.openai.com/codex/skills), [Claude Code skills](https://code.claude.com/docs/en/skills) and [Claude Code settings](https://code.claude.com/docs/en/settings). On a fresh session, check that both named skills appear in the client’s skill selector. On Claude Code, check the `/` menu for the skill names without submitting a workflow. Verify that global instructions resolve to this checkout before starting a real task. Linux and WSL support assume a Unix filesystem supporting symlinks and the required CLIs.
+
 Existing files, directories and conflicting symlinks are moved to a unique, private directory under `~/.agent-setup-backups/`. The installer prints the exact paths. Already-correct links are reused on subsequent runs and unrelated configuration, skills and credentials are left in place. Restart the agent session to load the configuration.
 
 ## Workflows
@@ -62,6 +64,8 @@ Run the installer regression tests with:
 python3 -m unittest discover -s tests -v
 ```
 
+The tests cover installation into isolated home directories, updates and backups, planning commands and raw evidence capture, and review report validation. They use local fixtures. A live workflow smoke test requires an authorized disposable task, approved brief and plan, and the existing review and publication gates. Keep the PR open for review. Treat fixture results and live model results separately.
+
 ## Recovery
 
 If you move the checkout, run `install.sh` from its new location to repair links. Stale links are backed up like other conflicts.
@@ -93,7 +97,34 @@ Full architecture assessments and comprehensive defensive security reviews are o
 
 [Archify](https://github.com/tt-a1i/archify) is an optional visualization companion. Its local interactive HTML diagrams can help explain a complex plan, module relationships or architectural changes. The planning skill's top-down graph is still the primary representation. Request Archify when an extra visualization is useful and verify the result against the approved plan. If adopting Archify or other external skills, review a selected version and its license, then install it separately using its upstream instructions.
 
-For context efficiency, retain full local verification and review evidence while passing concise task-specific packets. Tools such as [RTK](https://github.com/rtk-ai/rtk), [CodeGraph](https://github.com/colbymchenry/codegraph) and [ccusage](https://github.com/ccusage/ccusage) can be evaluated separately on representative tasks before adopting them. Optional tools can have their own installation, permissions and data-handling considerations.
+### Opt-in context efficiency
+
+The default installer only manages the instruction and skill links. For short conversational replies in either client, use this opt-in prompt for the current task or session.
+
+> Use concise response mode. Lead with the result, decision or blocker. Keep progress and handoffs brief. Preserve exact code, commands, errors, paths, tests, caveats and approval questions. Use normal prose for documents, review evidence and anything that needs fuller explanation. Return to normal detail when asked.
+
+Evaluate compression and navigation separately from response style. These upstream projects are candidates, with no claim that any is installed or that its published benchmark transfers to this setup.
+
+| Tool | Evaluation purpose |
+| --- | --- |
+| [RTK](https://github.com/rtk-ai/rtk) | First trial for repetitive build, test and Git output. Use explicit commands before considering hooks. |
+| [CodeGraph](https://github.com/colbymchenry/codegraph) | First navigation trial on larger or repeatedly explored repositories. Verify indexed findings against current source. |
+| [ccusage](https://github.com/ccusage/ccusage) | Compare total session usage from authorized local agent logs. |
+| [Caveman](https://github.com/JuliusBrussee/caveman) | Compare concise communication separately from its optional output and context compression. |
+| [Context Mode](https://github.com/mksglu/context-mode) | Try local searchable tool-output retention when large outputs regularly dominate context. |
+| [Headroom](https://github.com/headroomlabs-ai/headroom) | Try compression and retrieval of original logs, files and structured data. |
+| [TokenOp](https://github.com/arjunkshah/token-skill) | Try a skill-oriented reversible context compression workflow. |
+
+For an opt-in experiment, select a specific upstream release or commit, review its license, install instructions, dependencies and data handling, and record that version and the installation and removal commands in the private experiment notes. Use the versioned instructions for the selected release. Verify binary checksums or signatures when provided. Start with an isolated workspace and explicit invocations, and enable only integrations and permissions the user has separately approved. Keep indexes and tool logs outside public Git history. For CodeGraph, review the project-local configuration and any proposed permission changes before enabling integration. For compressors, confirm that complete original data is locally retrievable and that exit status, exact patches and errors survive. Evaluate each compressor independently during the initial comparison.
+
+#### Comparative evaluation
+
+1. Pick representative authorized tasks at fixed source revisions, including a navigation-heavy task and a task with noisy build or test output. Record the prompt, client, model, reasoning effort, review configuration and required checks. Establish a baseline with no optional tools in a fresh session and checkout.
+2. Repeat the tasks with RTK alone, then CodeGraph alone. Use comparable clean and warm-index conditions where relevant, keep other settings fixed, and repeat enough times to distinguish variability from a change. Test the combination only if the separate results justify it.
+3. At the chosen ccusage version, use its documented session reports for Codex and Claude Code. Retain only authorized aggregate results. Record total input, cached input and output usage (including independent review calls), elapsed time, task success, verification results, and review rounds. Record RTK's `rtk gain` separately as estimated command-output savings.
+4. Check that findings, errors, raw output, exact diffs and review evidence remain available. Retain the complete evidence privately and use summaries for navigation. Keep a small comparison table with the run configuration, usage, verification and outcome. Mark unsupported measurements as unavailable. Adopt a tool only if it improves the workflow without reducing correctness or changing the existing approval gates.
+
+Evaluate Context Mode, Headroom and TokenOp on the same basis, one at a time, only if large tool outputs remain a real problem. Keep optional visualization, architecture review, defensive security review, and stand-alone simplification independently requested. The tools remain candidates pending separate evaluation and explicit installation. Comparative token savings are unmeasured.
 
 ## Public repository
 
