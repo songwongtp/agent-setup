@@ -1,76 +1,118 @@
 # agent-setup
 
-Canonical personal engineering instructions and custom agent skills for Codex, with optional Claude Code integration. The checkout is the source of truth across computers.
+A portable, canonical collection of personal engineering instructions and skills for Codex and Claude Code. Both clients link to the same files, including the two custom workflows.
 
-## Installation
+## Install
 
-On macOS or Linux, clone this repository and run the installer as your normal user.
+On macOS or Linux, install Git, Bash and Python 3.9 or later. Clone and run the installer as your normal user, with network access to the pinned upstream repositories.
 
 ```bash
 git clone https://github.com/songwongtp/agent-setup.git ~/agent-setup
 cd ~/agent-setup
-./install.sh
+./install.sh --both
 ```
 
-The default installs Codex. Use `./install.sh --claude` for Claude Code or `./install.sh --both` for both clients.
+Use `--codex` (the default), `--claude`, or `--both`. The installer installs the custom and curated external skills by default. Repeat `--profile NAME` to opt into additional skills or tools. `--custom-only` skips the default external collection and works offline if no optional profiles are selected.
 
-| Client | Global instructions | Skills |
+| Client | Global instructions | Personal skill directory |
 | --- | --- | --- |
-| Codex | `${CODEX_HOME:-~/.codex}/AGENTS.md` | `~/.agents/skills/<name>/` or an existing `${CODEX_HOME:-~/.codex}/skills/<name>/` |
-| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills/<name>/` |
+| Codex | `${CODEX_HOME:-~/.codex}/AGENTS.md` | `~/.agents/skills/` or an existing `${CODEX_HOME:-~/.codex}/skills/` |
+| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills/` |
 
-The installer creates absolute symlinks to this checkout. For Codex, it retains an existing skill in the older Codex-home location when there is no copy in the shared skills directory. If both locations contain the same managed skill name, it uses the shared location and backs up the duplicate. For Claude Code, `task-flow` uses a small explicit-invocation adapter that delegates to the canonical Codex workflow.
+Codex retains an existing skill in the older location when there is no shared copy. If both locations hold the same managed name, the shared location wins and the duplicate is backed up. Existing conflicting files, directories and links are moved to a unique, private directory in `~/.agent-setup-backups/`. Correct links are reused, managed links to older versions are updated, and unrelated skills and client settings stay in place. Restart clients after an installation.
 
-The discovery conventions are documented in [Codex skills](https://developers.openai.com/codex/skills), [Claude Code skills](https://code.claude.com/docs/en/skills) and [Claude Code settings](https://code.claude.com/docs/en/settings). On a fresh session, check that both named skills appear in the client’s skill selector. On Claude Code, check the `/` menu for the skill names without submitting a workflow. Verify that global instructions resolve to this checkout before starting a real task. Linux and WSL support assume a Unix filesystem supporting symlinks and the required CLIs.
+See [Codex skills](https://developers.openai.com/codex/skills) and [Claude Code skills](https://code.claude.com/docs/en/skills) for discovery conventions.
 
-Existing files, directories and conflicting symlinks are moved to a unique, private directory under `~/.agent-setup-backups/`. The installer prints the exact paths. Already-correct links are reused on subsequent runs and unrelated configuration, skills and credentials are left in place. Restart the agent session to load the configuration.
+## Managed external skills
 
-## Workflows
+[`external-skills.json`](external-skills.json) records the repository, full commit, license, skill path, client compatibility, profile and supporting skills. The installer fetches exact commits, copies only selected skill directories with their scripts, resources and upstream licenses, and links both clients to the resulting cache under `.managed/skills/`. The cache stays local and outside Git history. Both clients use the same pinned copy.
 
-| Skill | Purpose | Review models |
+| Default skill | Use |
+| --- | --- |
+| `code-simplification` | Behavior-preserving cleanup and scoped refactoring |
+| `codebase-design` | Design cohesive modules and small behavioral interfaces |
+| `improve-codebase-architecture` | Explicit architecture assessment and design alternatives |
+| `domain-modeling` | Clarify domain terminology and invariants |
+| `diagnosing-bugs` | Reproduce, diagnose, fix and verify bugs |
+| `source-driven-development` | Verify framework behavior against authoritative sources |
+| `archify` | Explicit, local interactive architecture and workflow diagrams (Node.js 18+) |
+| `caveman` | Explicit concise response mode. Say “normal mode” or “stop caveman” to end it. |
+
+Supporting skills `grilling`, `security-and-hardening`, `ultracave`, and `megacave` are included through the manifest's dependencies. Caveman installs only response skills, with normal communication as the default. Its proxy, cloud routing, hooks and telemetry are separate upstream capabilities.
+
+The installed copies preserve upstream guidance and resources. The installer strips `allowed-tools` and `effort` frontmatter that could grant tool permissions or alter reasoning effort in Claude Code. Explicit-only skills carry both Claude's `disable-model-invocation` and Codex's `agents/openai.yaml` invocation policy. Archify is explicit-only and its managed instructions use local commands with update checks disabled. Its primary license is Apache-2.0 with MIT and third-party notices included. Addy Osmani and Matt Pocock's skills are MIT, and Caveman's repository includes Apache-2.0 and MIT licenses. See the pinned upstream license files in each installed copy for exact terms.
+
+### Optional specialist profiles
+
+```bash
+./install.sh --both --profile testing --profile architecture --profile security
+```
+
+| Profile | Skills |
+| --- | --- |
+| `testing` | Matt Pocock's `tdd`, Trail of Bits' `property-based-testing` |
+| `architecture` | `grill-with-docs` and its supporting design and interview skills |
+| `specialists` | `testing` and `architecture` plus Addy Osmani's `context-engineering` and `spec-to-code-compliance` |
+| `security` | Trail of Bits' `sharp-edges`, `supply-chain-risk-auditor`, and a bounded defensive `security-audit` entry point |
+| `tokenop` | TokenOp's `token-budget` skill and bundled Python CLI |
+
+Specialist skills are explicit-only. Use an existing project design record or planning convention where appropriate. The default architecture skill is available independently; the architecture profile adds the deeper interview. `tdd`'s optional review-stage guidance uses the current task-flow review process when it is active.
+
+The Trail of Bits specification checker is a portable, read-only adapter with the pinned upstream skill as a reference. The upstream's namespaced Claude plugin workflow is host-specific; the portable entry point checks requirements and can request authorized independent confirmation. The Cloudflare-based `security-audit` entry point uses the pinned upstream threat-model guide for an explicit, scoped static defensive assessment. Its multi-agent vulnerability discovery and reproduction harness is outside this setup. Trail of Bits material is CC-BY-SA-4.0 and Cloudflare material is MIT, with upstream attribution and license files retained. The supply-chain collector requires its documented Python and `uv` tooling, network access for advisory lookups, and optional authenticated `gh` access. Obtain authorization for project data or package names disclosed outside the local client.
+
+Full architecture assessment and defensive security review remain independently requested, within authorized scope. The custom task-flow gates apply to implementation work. Additional reviewer or provider disclosure requires its own authorization where the existing standing grant does not cover it.
+
+## Optional tools and token efficiency
+
+Each tool is separately selectable and version-pinned. The installer downloads checksum-verified release archives for RTK, CodeGraph and Context Mode. Headroom uses a verified upstream wheel in a local virtual environment with [`locks/headroom.txt`](locks/headroom.txt) version constraints. ccusage uses [`locks/ccusage/`](locks/ccusage/) and `npm ci` with lifecycle scripts disabled. All artifacts live under `.managed/`. The optional tool commands are exposed under `.managed/bin/` with process-local telemetry opt-outs where the tools support them. No shell profile, agent plugin, hook, MCP configuration, credentials, permissions or provider setting is rewritten.
+
+```bash
+./install.sh --both --profile rtk --profile codegraph --profile ccusage
+export PATH="$PWD/.managed/bin:$PATH"  # optional for the current shell
+rtk --version
+codegraph --version
+ccusage --version
+```
+
+| Profile | Version | Dependencies and explicit use |
 | --- | --- | --- |
-| `sample-planning-flow` | Approved brief and dependency-aware plan of independently verifiable PRs | Three GPT-6.2 Sol planners and a GPT-6.3 Astra critic, all `xhigh` (smaller handoffs use one of each) |
-| `task-flow` | Explicitly invoked implementation, verification, independent review and PR handoff | GPT-6.3 Astra reviewer and GPT-6 Luna approver, both `xhigh` |
+| `rtk` | 1.4.0 | `curl` and standalone CLI with output compression engine. Invoke commands such as `rtk git status` and `rtk gain`. Telemetry disabled in the launcher. Apache-2.0 CLI and BUSL-1.1 engine with the upstream additional use grant. |
+| `codegraph` | 1.6.7 | `curl` and standalone bundled runtime. Run `codegraph init` in an authorized project, then use its CLI. Telemetry disabled. MIT. |
+| `context-mode` | 2.2.24 | `curl`, Node.js 24.15+. Local runtime. Use `context-mode --help` and upstream documentation for deliberate integration. Elastic License 2.0. |
+| `headroom` | 0.46.0 | `curl`, Python 3.11–3.14 (3.13 recommended), venv and pip. Local CLI and core compression dependencies. Run `headroom --help`. Proxy, routing and telemetry remain opt-in, with telemetry disabled in the launcher. Apache-2.0. |
+| `tokenop` | pinned Git commit | Python 3.9+. Invoke `token-budget` in your agent for local reversible context compression. MIT. |
+| `ccusage` | 20.1.4 | Node.js and npm. `ccusage codex daily --offline` or `ccusage claude daily --offline` on authorized local logs. Telemetry disabled. MIT. |
 
-In Codex, invoke a skill by name, for example `$sample-planning-flow` or `$task-flow`. In Claude Code, use `/sample-planning-flow` or `/task-flow`. The workflows retain their Codex CLI model choices, user approval gates and review authorization. The task-flow implementer is a Codex session at `xhigh`; the Claude wrapper hands the task off to such a session.
+The CLI profiles install the tools without activating integrations. For CodeGraph, `codegraph install --print-config codex` displays a proposed configuration without writing it. Inspect the corresponding configuration for your client before enabling anything. Context Mode offers a native plugin and separate setup commands. Review those settings and any hook trust requests before enabling its integration. Headroom and Caveman's optional proxy or provider routing are deliberately separate. Use the selected release's upstream documentation for any separately approved activation. Context Mode, Headroom, and TokenOp are independently selectable, so you can compare them one at a time.
 
-### Dependencies
+Measure whole-session usage and task success before adopting an optimizer. Establish a baseline with fixed tasks and models, repeat with RTK alone then CodeGraph alone, and use ccusage's local aggregate reports to compare input, cached input, output, time, review rounds and verification outcomes. Measure each context compressor independently. Retain exact original logs, commands, errors, diffs and review evidence, and retrieve originals when findings depend on them. Keep indexes and private reports outside public history.
 
-- Git and Bash (included on macOS and typical Linux installations) for installing and updating.
-- Python 3.9+ for the standard-library skill helpers and installer tests.
-- A current, authenticated [Codex CLI](https://developers.openai.com/codex/cli/) with access to the models above, including when initiating the workflows from Claude Code.
-- Authenticated GitHub access and the `gh` CLI for task-flow publication and PR verification when using the CLI.
-- Rex and `jq` for the optional dedicated Luna approval tab. The current terminal remains the fallback without Rex.
-- Claude Code only if using the Claude integration.
+## Custom workflows
 
-If a selected model or required permission is unavailable, follow the corresponding skill's existing stop or approval procedure.
+| Skill | Purpose | Independent models |
+| --- | --- | --- |
+| `sample-planning-flow` | Approved brief and dependency-aware plan of independently verifiable PRs for the current project | Three GPT-6.2 Sol planners and GPT-6.3 Astra critic, all `xhigh` (smaller handoffs use one of each) |
+| `task-flow` | Explicit implementation, verification, independent review and PR handoff | GPT-6.3 Astra reviewer and GPT-6 Luna approver, both `xhigh` |
 
-## Synchronization and changes
+In Codex, invoke `$sample-planning-flow` or `$task-flow`. In Claude Code, invoke `/sample-planning-flow` or `/task-flow`. Both clients load the same `SKILL.md` files, with explicit invocation enforced for task-flow by client-specific metadata inside the shared skill. Codex implements task-flow at `xhigh`. Claude Code can implement natively after you explicitly confirm its current model and effort for each run. Both retain the authenticated Codex CLI for the council, independent Astra review, Luna approval, review convergence, explicit brief/plan approval and separate merge approval. The owner's standing reviewer authorization remains in `AGENTS.md`.
 
-Edit the canonical files here and commit changes using Conventional Commits. Review the diff for private information before pushing. On other computers, update with:
+The workflows require the current authenticated Codex CLI and model access, Python 3.9+, Git and authenticated GitHub access (using `gh` when appropriate). Rex and `jq` support the Luna approval tab. The current terminal is the fallback without Rex. Claude Code requires its own authenticated client for native implementation. If a selected model or required permission is unavailable, follow the corresponding workflow's stop or approval procedure.
+
+## Updates, adding skills and recovery
+
+Retain your chosen profile flags when updating:
 
 ```bash
 cd ~/agent-setup
 git pull --ff-only
+./install.sh --both --profile testing --profile rtk
 ```
 
-Existing symlinks expose the new contents immediately. Run the installer again using the appropriate client option when adding skills or changing installation targets. Restart active agent sessions as needed.
+Custom skill contents and global instructions update through existing symlinks immediately. Reinstall to apply a changed manifest or new skill directory. The profile flags describe the desired selection for the clients in this run. Unselected managed external links for those clients and unselected local tool launchers are removed, while previously fetched versions remain cached. Re-select a profile to enable it again. The `.managed/bin/` selection is shared by the checkout. To keep only custom skills, use `./install.sh --both --custom-only`.
 
-To add a skill, create `skills/<name>/SKILL.md` with `name` and `description` YAML frontmatter. Put any helpers and references inside the skill directory. Add a thin adapter at `claude/skills/<name>/SKILL.md` only when client-specific behavior is necessary. Run the installer for the clients you use, verify discovery, review the added files, and commit them. Remove obsolete symlinks manually when retiring or renaming skills.
+To add a custom skill, create `skills/<name>/SKILL.md` with `name` and `description` YAML frontmatter and include its helpers and references. Reinstall and verify discovery. To add or update an external skill, inspect its upstream license, supported clients, resources and permissions, update the pinned source and skill entry in the manifest, then run the installer and tests. Update tool versions together with their release digests and dependency locks. Commit only reviewed configuration and code, and use Conventional Commits. Never commit downloaded skills, tool caches, credentials, machine-specific settings, session history or private project material.
 
-Run the installer regression tests with:
-
-```bash
-python3 -m unittest discover -s tests -v
-```
-
-The tests cover installation into isolated home directories, updates and backups, planning commands and raw evidence capture, and review report validation. They use local fixtures. A live workflow smoke test requires an authorized disposable task, approved brief and plan, and the existing review and publication gates. Keep the PR open for review. Treat fixture results and live model results separately.
-
-## Recovery
-
-If you move the checkout, run `install.sh` from its new location to repair links. Stale links are backed up like other conflicts.
-
-To restore an earlier configuration, locate the backup directory printed during installation. Its `codex/`, `agents/`, and `claude/` subdirectories mirror the respective installation targets. Remove the managed symlink after confirming it is a link, then move the saved item back to its original path. For example, for the default Codex home:
+If the checkout moves, rerun the installer from the new location to repair stale links. To restore an earlier configuration, find the backup directory printed during installation. The `codex/`, `agents/` and `claude/` subdirectories mirror install destinations. Check that the current destination is a symlink and the backed-up item exists before removing the symlink and moving the original back. For example, for the default Codex home:
 
 ```bash
 backup="$HOME/.agent-setup-backups/backup.REPLACE_ME"
@@ -80,52 +122,22 @@ if [ -L "$HOME/.codex/AGENTS.md" ] && [ -f "$backup/codex/AGENTS.md" ]; then
 fi
 ```
 
-Use the original `CODEX_HOME` if customized. For skills, follow the same procedure with the entire linked directory. If a conflict was moved from the duplicate Codex-home location, restore it there only if you intend to re-enable that copy. Keep the checkout until you have removed or replaced its installed links.
+Use the original `CODEX_HOME` when customized. For skills, restore the entire directory at its original path. Restore a backed-up duplicate only if you intend to re-enable it. Retired custom skill links can be removed manually. Keep the checkout and cache while any installed links use them; after removing the links, the `.managed/` directory can be removed and recreated by reinstalling. Backups are local and never fetched or committed.
 
-## Engineering practices and optional tools
+## Verification and platform support
 
-The workflows adapt a few practices from these projects, using their existing council and approval process:
+```bash
+python3 -m unittest discover -s tests -v
+```
 
-- [Superpowers](https://github.com/obra/superpowers) — assess design alternatives and verify assumptions before planning implementation.
-- [Addy Osmani's agent-skills](https://github.com/addyosmani/agent-skills) — incremental delivery, concise evidence records and pre-review simplification.
-- [Matt Pocock's skills](https://github.com/mattpocock/skills) — behavior-focused verification, domain language, and interfaces with clear responsibility.
-- [Cursor pstack](https://github.com/cursor/plugins/tree/main/pstack/skills) — early verification, clear state ownership and correction of underlying design problems.
-- [Cloudflare security-audit-skill](https://github.com/cloudflare/security-audit-skill) — independent evidence and explicit coverage gaps.
-- [Trail of Bits skills](https://github.com/trailofbits/skills) — scoped defensive review, safe defaults and verification of important invariants.
+The tests use isolated homes and a local Git upstream to exercise pinned revisions, dependencies, both client layouts, backup preservation, repeatability, profile changes and checksum failure recovery. Workflow fixtures check planner evidence, model arguments and approval-report validation.
 
-Full architecture assessments and comprehensive defensive security reviews are opt-in, separately scoped to authorized code. The normal task-flow review evaluates the risks of the changed behavior.
+For the pinned collection, an isolated macOS arm64 installation of all profiles exposed 23 managed skills in both Codex and Claude Code. All five optional CLI version checks passed. A live Codex `codebase-design` prompt and a live Claude Code `/caveman` prompt completed successfully on harmless examples. Archify's architecture guide and TokenOp's bundled command were also exercised. Full live planning and task-flow acceptance runs still require an approved disposable task with the normal approval gates.
 
-[Archify](https://github.com/tt-a1i/archify) is an optional visualization companion. Its local interactive HTML diagrams can help explain a complex plan, module relationships or architectural changes. The planning skill's top-down graph is still the primary representation. Request Archify when an extra visualization is useful and verify the result against the approved plan. If adopting Archify or other external skills, review a selected version and its license, then install it separately using its upstream instructions.
+The installation code supports macOS and Linux on Unix filesystems. Prebuilt tool assets are selected for arm64 and x86-64. Linux Headroom wheels require a compatible manylinux 2.28 runtime and CodeGraph's standalone Linux bundle requires its supported runtime. WSL should use the Linux filesystem and the relevant Linux client and tool prerequisites. Linux and WSL execution remain unverified. Optional upstream integrations and model workflows may have additional requirements documented by those projects.
 
-### Opt-in context efficiency
+## Sources and authorization
 
-The default installer only manages the instruction and skill links. For short conversational replies in either client, use this opt-in prompt for the current task or session.
+The custom workflows also adapt selected engineering ideas from [Superpowers](https://github.com/obra/superpowers), [Addy Osmani's agent-skills](https://github.com/addyosmani/agent-skills), [Matt Pocock's skills](https://github.com/mattpocock/skills), [Cursor pstack](https://github.com/cursor/plugins/tree/main/pstack/skills), [Cloudflare security-audit-skill](https://github.com/cloudflare/security-audit-skill), and [Trail of Bits skills](https://github.com/trailofbits/skills). Only the curated upstream paths from the manifest are installed.
 
-> Use concise response mode. Lead with the result, decision or blocker. Keep progress and handoffs brief. Preserve exact code, commands, errors, paths, tests, caveats and approval questions. Use normal prose for documents, review evidence and anything that needs fuller explanation. Return to normal detail when asked.
-
-Evaluate compression and navigation separately from response style. These upstream projects are candidates, with no claim that any is installed or that its published benchmark transfers to this setup.
-
-| Tool | Evaluation purpose |
-| --- | --- |
-| [RTK](https://github.com/rtk-ai/rtk) | First trial for repetitive build, test and Git output. Use explicit commands before considering hooks. |
-| [CodeGraph](https://github.com/colbymchenry/codegraph) | First navigation trial on larger or repeatedly explored repositories. Verify indexed findings against current source. |
-| [ccusage](https://github.com/ccusage/ccusage) | Compare total session usage from authorized local agent logs. |
-| [Caveman](https://github.com/JuliusBrussee/caveman) | Compare concise communication separately from its optional output and context compression. |
-| [Context Mode](https://github.com/mksglu/context-mode) | Try local searchable tool-output retention when large outputs regularly dominate context. |
-| [Headroom](https://github.com/headroomlabs-ai/headroom) | Try compression and retrieval of original logs, files and structured data. |
-| [TokenOp](https://github.com/arjunkshah/token-skill) | Try a skill-oriented reversible context compression workflow. |
-
-For an opt-in experiment, select a specific upstream release or commit, review its license, install instructions, dependencies and data handling, and record that version and the installation and removal commands in the private experiment notes. Use the versioned instructions for the selected release. Verify binary checksums or signatures when provided. Start with an isolated workspace and explicit invocations, and enable only integrations and permissions the user has separately approved. Keep indexes and tool logs outside public Git history. For CodeGraph, review the project-local configuration and any proposed permission changes before enabling integration. For compressors, confirm that complete original data is locally retrievable and that exit status, exact patches and errors survive. Evaluate each compressor independently during the initial comparison.
-
-#### Comparative evaluation
-
-1. Pick representative authorized tasks at fixed source revisions, including a navigation-heavy task and a task with noisy build or test output. Record the prompt, client, model, reasoning effort, review configuration and required checks. Establish a baseline with no optional tools in a fresh session and checkout.
-2. Repeat the tasks with RTK alone, then CodeGraph alone. Use comparable clean and warm-index conditions where relevant, keep other settings fixed, and repeat enough times to distinguish variability from a change. Test the combination only if the separate results justify it.
-3. At the chosen ccusage version, use its documented session reports for Codex and Claude Code. Retain only authorized aggregate results. Record total input, cached input and output usage (including independent review calls), elapsed time, task success, verification results, and review rounds. Record RTK's `rtk gain` separately as estimated command-output savings.
-4. Check that findings, errors, raw output, exact diffs and review evidence remain available. Retain the complete evidence privately and use summaries for navigation. Keep a small comparison table with the run configuration, usage, verification and outcome. Mark unsupported measurements as unavailable. Adopt a tool only if it improves the workflow without reducing correctness or changing the existing approval gates.
-
-Evaluate Context Mode, Headroom and TokenOp on the same basis, one at a time, only if large tool outputs remain a real problem. Keep optional visualization, architecture review, defensive security review, and stand-alone simplification independently requested. The tools remain candidates pending separate evaluation and explicit installation. Comparative token savings are unmeasured.
-
-## Public repository
-
-The instructions include the owner's standing reviewer authorization for explicitly requested task-flow runs. Anyone adapting this setup should review and customize that authorization for their own account. Store authentication, machine-specific settings, session history and private project artifacts outside this repository.
+The global instructions include the owner's standing reviewer authorization for explicitly requested task-flow runs. Anyone adapting this setup should customize that authorization for their own account.
