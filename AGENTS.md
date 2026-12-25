@@ -1,4 +1,4 @@
-# Global Codex instructions
+# Global agent instructions
 
 - Keep code simple and readable. Prefer concise functions with descriptive names. Use the smallest design that meets the confirmed requirements. Add abstractions, packages, or dependencies only when they solve a concrete problem.
 - Follow idiomatic conventions and established engineering best practices for the language and framework. Avoid known anti-patterns, brittle implementations and unnecessary complexity.
