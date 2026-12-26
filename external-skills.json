@@ -44,8 +44,7 @@
       "clients": [
         "codex",
         "claude"
-      ],
-      "profile": "development"
+      ]
     },
     {
       "name": "source-driven-development",
@@ -55,7 +54,6 @@
         "codex",
         "claude"
       ],
-      "profile": "development",
       "requires": [
         "security-and-hardening"
       ]
@@ -68,7 +66,6 @@
         "codex",
         "claude"
       ],
-      "profile": "security",
       "explicit": true
     },
     {
@@ -78,8 +75,7 @@
       "clients": [
         "codex",
         "claude"
-      ],
-      "profile": "architecture"
+      ]
     },
     {
       "name": "domain-modeling",
@@ -88,8 +84,7 @@
       "clients": [
         "codex",
         "claude"
-      ],
-      "profile": "architecture"
+      ]
     },
     {
       "name": "diagnosing-bugs",
@@ -98,8 +93,7 @@
       "clients": [
         "codex",
         "claude"
-      ],
-      "profile": "debugging"
+      ]
     },
     {
       "name": "improve-codebase-architecture",
@@ -109,7 +103,6 @@
         "codex",
         "claude"
       ],
-      "profile": "architecture",
       "requires": [
         "codebase-design",
         "domain-modeling",
@@ -135,18 +128,26 @@
         "codex",
         "claude"
       ],
-      "profile": "default",
+      "default": true,
       "explicit": true
     },
     {
       "name": "caveman",
       "source": "caveman",
       "path": "skills/caveman",
+      "hook_files": [
+        ".codex/codex-sessionstart.js",
+        "src/hooks/caveman-activate.js",
+        "src/hooks/caveman-mode-tracker.js",
+        "src/hooks/caveman-config.js",
+        "src/hooks/caveman-parse.js",
+        "src/hooks/package.json"
+      ],
       "clients": [
         "codex",
         "claude"
       ],
-      "profile": "default",
+      "default": true,
       "explicit": true
     },
     {
@@ -157,7 +158,6 @@
         "codex",
         "claude"
       ],
-      "profile": "caveman-modes",
       "explicit": true
     },
     {
@@ -168,7 +168,6 @@
         "codex",
         "claude"
       ],
-      "profile": "caveman-modes",
       "explicit": true
     },
     {
@@ -179,7 +178,6 @@
         "codex",
         "claude"
       ],
-      "profile": "specialists",
       "explicit": true
     },
     {
@@ -190,7 +188,6 @@
         "codex",
         "claude"
       ],
-      "profile": "testing",
       "requires": [
         "codebase-design"
       ],
@@ -204,7 +201,6 @@
         "codex",
         "claude"
       ],
-      "profile": "architecture",
       "requires": [
         "grilling",
         "domain-modeling"
@@ -219,7 +215,6 @@
         "codex",
         "claude"
       ],
-      "profile": "security",
       "explicit": true
     },
     {
@@ -230,7 +225,6 @@
         "codex",
         "claude"
       ],
-      "profile": "testing",
       "explicit": true
     },
     {
@@ -241,7 +235,6 @@
         "codex",
         "claude"
       ],
-      "profile": "security",
       "explicit": true
     },
     {
@@ -252,7 +245,6 @@
         "codex",
         "claude"
       ],
-      "profile": "specialists",
       "explicit": true,
       "adapter": "external-adapters/spec-to-code-compliance.md"
     },
@@ -264,7 +256,6 @@
         "codex",
         "claude"
       ],
-      "profile": "security",
       "explicit": true,
       "adapter": "external-adapters/security-audit.md"
     },
@@ -276,7 +267,6 @@
         "codex",
         "claude"
       ],
-      "profile": "tokenop",
       "explicit": true
     }
   ],
@@ -397,6 +387,16 @@
         "DO_NOT_TRACK": "1"
       },
       "lock": "locks/ccusage"
+    },
+    "council": {
+      "repository": "https://github.com/chaseai-yt/council.git",
+      "version": "e254e9cb8c26b9974e1a835d37f5a91e75939c36",
+      "license": "MIT",
+      "method": "git",
+      "path": "skills/council",
+      "entry": "scripts/runner.py",
+      "interpreter": "python3",
+      "environment": {}
     }
   }
 }

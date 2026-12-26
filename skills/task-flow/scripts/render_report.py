@@ -12,19 +12,21 @@ import unicodedata
 from pathlib import Path
 
 
-REVIEW_VERDICTS = {"APPROVED": "1;32", "CHANGES_REQUESTED": "1;31"}
+REVIEW_VERDICTS = {"APPROVED": "1;32", "REVISE": "1;31", "BLOCKED": "1;33", "CHANGES_REQUESTED": "1;31"}
 REVIEW_HEADINGS = ("## Findings", "## Remaining risks")
 VERDICTS = {
     "astra": REVIEW_VERDICTS,
+    "luna-review": REVIEW_VERDICTS,
     "luna": {"READY": "1;32", "HUMAN_REVIEW_REQUIRED": "1;33"},
     "opus": REVIEW_VERDICTS,
 }
 HEADINGS = {
     "astra": REVIEW_HEADINGS,
+    "luna-review": REVIEW_HEADINGS,
     "luna": ("## PR summary", "## Reasons", "## Unmet criteria", "## Remaining risks"),
     "opus": REVIEW_HEADINGS,
 }
-TITLES = {"astra": "Astra Review", "luna": "Luna Approval", "opus": "Opus Review"}
+TITLES = {"astra": "Astra Review", "luna-review": "Luna Code Review", "luna": "Luna Approval", "opus": "Opus Review"}
 SEVERITIES = {"critical": "1;31", "high": "1;31", "medium": "1;33", "low": "36", "info": "36"}
 
 

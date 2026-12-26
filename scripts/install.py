@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import sys
 
+from caveman_hook import config_dir, merged_hooks
 from external import prepare_skills, prepare_tools, selected_skills
 
 
@@ -22,7 +23,7 @@ class Installer:
         self.cache = repo / ".managed"
         self.backups = None
 
-    def backup(self, destination, name):
+    def backup(self, destination, name, copy=False):
         if not (destination.exists() or destination.is_symlink()):
             return
         if self.backups is None:
@@ -32,7 +33,10 @@ class Installer:
             print(f"Backups: {self.backups}")
         backup = self.backups / name
         backup.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(destination, backup)
+        if copy:
+            shutil.copy2(destination, backup)
+        else:
+            shutil.move(destination, backup)
         print(f"Backed up {destination} to {backup}")
 
     def managed_skill(self, destination):
@@ -62,11 +66,11 @@ class Installer:
             for path in directory.iterdir():
                 if path.name not in names and self.managed_skill(path):
                     path.unlink()
-                    print(f"Unlinked inactive profile skill: {path}")
+                    print(f"Unlinked unselected managed skill: {path}")
 
     def install_client(self, client, skills):
         if client == "codex":
-            codex = Path(os.environ.get("CODEX_HOME") or self.home / ".codex").absolute()
+            codex = config_dir(client, self.home)
             shared = self.home / ".agents/skills"
             legacy = codex / "skills"
             self.link(self.repo / "AGENTS.md", codex / "AGENTS.md", "codex/AGENTS.md")
@@ -81,11 +85,36 @@ class Installer:
             self.prune(shared, skills)
             self.prune(legacy, skills)
         else:
-            claude = self.home / ".claude"
+            claude = config_dir(client, self.home)
             self.link(self.repo / "AGENTS.md", claude / "CLAUDE.md", "claude/CLAUDE.md")
             for name, source in skills.items():
                 self.link(source, claude / "skills" / name, f"claude/skills/{name}")
             self.prune(claude / "skills", skills)
+        self.install_caveman_hooks(client, "caveman" in skills)
+
+    def install_caveman_hooks(self, client, enabled):
+        filename = "hooks.json" if client == "codex" else "settings.json"
+        destination = config_dir(client, self.home) / filename
+        target = destination.resolve()
+        if not target.exists() and not enabled:
+            return
+        settings = json.loads(target.read_text()) if target.exists() else {}
+        updated = merged_hooks(settings, client, config_dir(client, self.home), enabled)
+        if updated == settings:
+            return
+        mode = target.stat().st_mode & 0o777 if target.exists() else 0o600
+        self.backup(target, f"{client}/{filename}", copy=True)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile("w", dir=target.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            os.fchmod(stream.fileno(), mode)
+            json.dump(updated, stream, indent=2)
+            stream.write("\n")
+        try:
+            temporary.replace(target)
+        finally:
+            temporary.unlink(missing_ok=True)
+        print(f"{'Enabled' if enabled else 'Removed'} Caveman hooks for {client}")
 
     def install_commands(self, commands):
         directory = self.cache / "bin"
@@ -112,26 +141,27 @@ class Installer:
 
 def main():
     manifest = json.loads((REPO / "external-skills.json").read_text())
-    profiles = sorted({entry["profile"] for entry in manifest["skills"] if entry.get("profile") not in (None, "default")} | set(manifest["tools"]))
+    skill_names = sorted(entry["name"] for entry in manifest["skills"])
     parser = argparse.ArgumentParser(description=__doc__)
     clients = parser.add_mutually_exclusive_group()
     clients.add_argument("--codex", dest="clients", action="store_const", const=["codex"])
     clients.add_argument("--claude", dest="clients", action="store_const", const=["claude"])
     clients.add_argument("--both", dest="clients", action="store_const", const=["codex", "claude"])
     parser.set_defaults(clients=["codex"])
-    parser.add_argument("--profile", choices=profiles, action="append", default=[], help="Optional profile; repeat to select more than one")
-    parser.add_argument("--custom-only", action="store_true", help="Skip the default external collection (works offline with no optional profiles)")
+    parser.add_argument("--skill", choices=skill_names, action="append", default=[], help="Install an individual external skill; repeat as needed")
+    parser.add_argument("--tool", choices=sorted(manifest["tools"]), action="append", default=[], help="Install an individual tool; repeat as needed")
+    parser.add_argument("--custom-only", action="store_true", help="Skip default external skills (works offline with no additional selections)")
     args = parser.parse_args()
-    selected_profiles = set(args.profile)
-    if "specialists" in selected_profiles:
-        selected_profiles.update(("development", "architecture", "debugging", "testing"))
+    selected_names = set(args.skill)
     if not args.custom_only:
-        selected_profiles.add("default")
+        selected_names.update(entry["name"] for entry in manifest["skills"] if entry.get("default"))
     installer = Installer(REPO, Path.home())
     installer.cache.mkdir(exist_ok=True)
-    selected = selected_skills(manifest, selected_profiles, args.clients)
+    selected = selected_skills(manifest, selected_names, args.clients)
+    if any("caveman" in skills for skills in selected.values()) and not shutil.which("node"):
+        raise ValueError("Node.js is required for the pinned Caveman hooks")
     sources = prepare_skills(REPO, installer.cache, manifest, selected)
-    commands = prepare_tools(REPO, installer.cache, manifest, selected_profiles)
+    commands = prepare_tools(REPO, installer.cache, manifest, set(args.tool))
     custom = {file.parent.name: file.parent for file in (REPO / "skills").glob("*/SKILL.md")}
     for client in args.clients:
         external = {name: sources[name] for name in selected.get(client, {})}

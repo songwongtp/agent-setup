@@ -10,6 +10,9 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+from caveman_hook import headless_style
+
 
 def command_for(provider, model, reply_path, reasoning_effort=None):
     if provider == "claude":
@@ -19,11 +22,11 @@ def command_for(provider, model, reply_path, reasoning_effort=None):
             "--no-session-persistence", "--model", model,
             "--output-format", "json", "-p",
         ]
-    command = ["codex", "--no-daemon", "-a", "never"]
+    command = ["codex", "--no-daemon", "-a", "never", "exec"]
     if reasoning_effort:
-        command.extend(["--config", f"model_reasoning_effort={json.dumps(reasoning_effort)}"])
+        command.extend(["--effort", reasoning_effort])
     return [
-        *command, "exec", "--ignore-user-config",
+        *command, "--ignore-user-config",
         "--disable", "hooks", "--sandbox", "read-only", "--ephemeral",
         "--skip-git-repo-check", "--color", "never", "--model", model,
         "--output-last-message", str(reply_path), "-",
@@ -42,6 +45,9 @@ def reported_failure(provider, model, diagnostic):
 
 
 def run(provider, model, prompt, timeout, reasoning_effort=None, evidence_dir=None):
+    style = headless_style(provider)
+    if style:
+        prompt = style + "\n\n" + prompt
     if evidence_dir is not None:
         evidence_dir.mkdir(mode=0o700)
     with TemporaryDirectory(prefix="sample-planning-agent-") as scratch:

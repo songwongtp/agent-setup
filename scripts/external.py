@@ -20,7 +20,7 @@ def run(*args, **kwargs):
     subprocess.run([str(arg) for arg in args], check=True, **kwargs)
 
 
-def selected_skills(manifest, profiles, clients):
+def selected_skills(manifest, names, clients):
     entries = {entry["name"]: entry for entry in manifest["skills"]}
     selected = {}
 
@@ -36,7 +36,7 @@ def selected_skills(manifest, profiles, clients):
 
     for client in clients:
         for entry in entries.values():
-            if entry.get("profile") in profiles and client in entry["clients"]:
+            if entry["name"] in names and client in entry["clients"]:
                 include(entry["name"], client)
     return selected
 
@@ -82,7 +82,7 @@ def normalize_skill(directory, explicit):
                 "on request. Ask before enabling external integrations or publishing artifacts.\n" + body)
     elif directory.name == "caveman":
         body = ("\nThe `ultracave` and `megacave` aliases are optional. If the requested alias is "
-                "unavailable, explain that it requires the `caveman-modes` profile and retain the current mode.\n" + body)
+                "unavailable, explain how to install it with `--skill ultracave` or `--skill megacave` and retain the current mode.\n" + body)
     skill.write_text("---\n" + header.rstrip() + "\n---\n" + body)
 
 
@@ -126,6 +126,19 @@ def prepare_skills(repo, cache, manifest, selected):
                     if license_file.is_file():
                         shutil.copy2(license_file, skill_dir / ("UPSTREAM-" + license_file.name))
                 normalize_skill(skill_dir, entry.get("explicit", False))
+                if entry.get("hook_files"):
+                    runtime = skill_dir / "hook-runtime"
+                    for filename in entry["hook_files"]:
+                        source_file = checkout / filename
+                        target = runtime / filename
+                        if (not source_file.is_file() or not source_file.resolve().is_relative_to(checkout.resolve())
+                                or not target.resolve().is_relative_to(runtime.resolve())):
+                            raise ValueError(f"Missing or invalid upstream hook: {filename}")
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(source_file, target)
+                    rules = runtime / "skills" / name / "SKILL.md"
+                    rules.parent.mkdir(parents=True, exist_ok=True)
+                    rules.symlink_to("../../../SKILL.md")
                 skill_dir.rename(destination)
                 print(f"Prepared {name} at {source['revision'][:12]}", flush=True)
     return paths
@@ -172,7 +185,7 @@ def extract_archive(archive, destination):
             bundle.extractall(destination)
 
 
-def install_tool(repo, cache, name, tool):
+def tool_entry(repo, cache, name, tool):
     system = platform_key()
     identity = hashlib.sha256(json.dumps(tool, sort_keys=True).encode())
     lock = repo / tool["lock"] if "lock" in tool else None
@@ -181,7 +194,13 @@ def install_tool(repo, cache, name, tool):
             identity.update(file.read_bytes())
     identity = identity.hexdigest()[:12]
     destination = cache / "tools" / name / f"{tool['version']}-{system}-{identity}"
-    entry = destination / tool["entry"].format(platform=system)
+    return destination, destination / tool["entry"].format(platform=system)
+
+
+def install_tool(repo, cache, name, tool):
+    destination, entry = tool_entry(repo, cache, name, tool)
+    system = platform_key()
+    lock = repo / tool["lock"] if "lock" in tool else None
     if (destination / ".complete").is_file() and entry.is_file():
         return entry
     if destination.exists():
@@ -210,6 +229,17 @@ def install_tool(repo, cache, name, tool):
             wheel = download_asset(tool, system, Path(temporary))
             run(destination / "venv/bin/python", "-m", "pip", "--disable-pip-version-check", "install", "--only-binary=:all:",
                 "--constraint", lock, wheel, env=dict(os.environ, PIP_CACHE_DIR=str(cache / "pip-cache"), PIP_NO_INPUT="1"))
+    elif method == "git":
+        with tempfile.TemporaryDirectory(prefix="tool-source-", dir=cache) as temporary:
+            checkout = Path(temporary) / "source"
+            checkout_source({"repository": tool["repository"], "revision": tool["version"]}, checkout)
+            upstream = checkout / tool["path"]
+            if not upstream.is_dir() or not upstream.resolve().is_relative_to(checkout.resolve()):
+                raise ValueError(f"Invalid tool path: {tool['path']}")
+            shutil.copytree(upstream, destination, symlinks=True, dirs_exist_ok=True)
+            for license_file in checkout.glob("LICENSE*"):
+                if license_file.is_file():
+                    shutil.copy2(license_file, destination / ("UPSTREAM-" + license_file.name))
     else:
         raise ValueError(f"Unknown tool installation method: {method}")
     if not entry.is_file():
@@ -218,10 +248,10 @@ def install_tool(repo, cache, name, tool):
     return entry
 
 
-def prepare_tools(repo, cache, manifest, profiles):
+def prepare_tools(repo, cache, manifest, names):
     commands = {}
     for name, tool in manifest["tools"].items():
-        if name not in profiles:
+        if name not in names:
             continue
         if tool.get("interpreter") == "node":
             version = subprocess.check_output(["node", "--version"], text=True).strip().lstrip("v")
