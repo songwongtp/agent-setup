@@ -1,11 +1,11 @@
-# Agreed proof commands
+# Native Council proof
 
-Use the [Council Loop verification approach](https://github.com/chaseai-yt/council/blob/e254e9cb8c26b9974e1a835d37f5a91e75939c36/skills/council/levels/loop.md#phase-1-settle-requirements): put exact proof commands, expected results, required fixtures and any manual checks in the approved plan. The builder executes the agreed proof and required broader checks against the exact implementation patch, using disposable fixtures where needed. Record actual commands, results and patch identity before independent review. A bounded task can group related checks in one short table. Routine test implementation details stay with the builder.
+## Settle requirements
 
-- Compare baseline and changed behavior on the same relevant inputs. For public syntax changes, include accepted and rejected forms derived from parser rules, including implicit aliases and abbreviations. For previews, optimizations and alternate paths, compare with the ordinary working path using actual outputs; share the underlying decisions and keep effect boundaries clear.
-- For side-effect-free behavior, compare relevant before-and-after state (entries, content, modes, timestamps and links). Detect forbidden command attempts even if failures are suppressed, and ensure the test environment cannot conceal the side effects being checked.
-- Reuse maintained fixtures, tests and valid baseline evidence. Group related assertions, keep unrelated behaviors independently verifiable, and assert the observable contract. Capture actual commands, exits, logs and tested patch once. Use a separate proof harness only when existing checks cannot establish a material criterion. Rerun affected checks after corrections and required broader verification before final approval.
+Use the proof commands and expected results from the approved plan or scoped work order. Apply `AGENTS.md` and the project's testing guidance.
 
-During plan review, challenge material assumptions and convert concrete risks, including interactions between operations, into focused proof commands with expected outcomes. Confirm that required proof is feasible in the available environment or surface material limitations before plan approval.
+## Verify and inspect
 
-During implementation inspection, the code reviewer independently examines the builder's proof evidence and traces changed behavior and its interactions with affected contracts. When a concrete material risk remains uncovered, request the smallest meaningful additional check from the builder or establish the finding with a code trace. Reuse valid evidence. Record any failed or unavailable mandatory proof and return `REVISE` for a concrete defect or `BLOCKED` for an execution or evidence blocker. Approve only the exact verified patch. Changes to approved behavior or required verification follow the workflow's user approval rules. Disclose what remains unverified.
+In `task-flow` Phase 0, the host records the agreed proof and required broader check commands, expected and actual results, exits, limitations and exact tested patch. Reuse still-valid evidence and existing fixtures.
+
+Give the inspector that evidence. If the read-only inspector identifies a material proof gap, the host verifies it. Repeat affected checks after fixes. Required proof must pass on the exact independently approved candidate before Luna.

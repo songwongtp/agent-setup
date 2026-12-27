@@ -357,6 +357,7 @@ class InstallTests(unittest.TestCase):
         self.assertTrue((self.repo / ".managed/bin/council").is_file())
         args = [*wrapper, "review", "--host", "codex", "--repo", str(self.repo),
                 "--plan", str(self.repo / "AGENTS.md"), "--artifacts", str(self.repo.parent / "review")]
+        engineering_message = "Apply the applicable AGENTS.md and project engineering instructions supplied with the review."
         selections = (("astra", "codex", "gpt-6.3-astra"), ("opus", "claude", "opus"))
         with ThreadPoolExecutor(max_workers=2) as pool:
             outputs = list(pool.map(lambda selection: subprocess.check_output(
@@ -367,6 +368,7 @@ class InstallTests(unittest.TestCase):
                 self.assertEqual(data["args"][data["args"].index("--reviewer") + 1], seat)
                 self.assertEqual(data["args"][data["args"].index("--model") + 1], model)
                 self.assertEqual(data["args"][data["args"].index("--effort") + 1], "xhigh")
+                self.assertEqual(data["args"][data["args"].index("--message") + 1], engineering_message)
                 self.assertEqual(data["config"]["seats"], ["codex", "claude"])
                 self.assertFalse(data["config"]["build_connectors"])
         roles = json.loads(subprocess.check_output(
@@ -382,6 +384,7 @@ class InstallTests(unittest.TestCase):
         ))["args"]
         self.assertEqual(inspection[inspection.index("--model") + 1], "gpt-6-luna")
         self.assertEqual(inspection[inspection.index("--inspector") + 1], "codex")
+        self.assertEqual(inspection[inspection.index("--message") + 1], engineering_message)
         scratch = self.repo.parent / "planner scratch"
         scratch.mkdir()
         planner = [*wrapper, "planner", "--host", "codex", "--brief", str(self.repo / "AGENTS.md"),

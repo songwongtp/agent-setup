@@ -109,7 +109,11 @@ def council_call(args):
             command += ["--approval", args.approval]
         else:
             provider, model = (REVIEWERS if action == "review" else INSPECTORS)[args.reviewer]
-            message = "\n\n".join(filter(None, (args.message, headless_style(provider, args.repo))))
+            message = "\n\n".join(filter(None, (
+                "Apply the applicable AGENTS.md and project engineering instructions supplied with the review.",
+                args.message,
+                headless_style(provider, args.repo),
+            )))
             command += ["--model", model, "--effort", EFFORT, "--artifacts", args.artifacts,
                         "--timeout", str(args.timeout), "--message", message]
             if action == "review":
@@ -213,18 +217,7 @@ def main():
         command.add_argument("--timeout", type=int, default=600)
         command.add_argument("--room")
         command.add_argument("--feedback", type=Path)
-        command.add_argument("--message", default=(
-            "Review the exact plan and agreed proof commands, expected results, baseline and equivalent-path behavior, "
-            "including implicit aliases and formerly rejected inputs. Check material proof gaps, shared decisions, "
-            "clear effect boundaries and proportionate scope. Turn concrete risks, including interactions and "
-            "failure paths, into feasible proof. Reuse existing fixtures and valid evidence."
-            if action == "review" else
-            "Check the exact implementation against the agreed proof results, baseline and equivalent-path behavior, "
-            "side effects, and affected accepted and rejected inputs. Check avoidable branching, conditional state, "
-            "interface churn and redundant fixtures. Trace interacting operations, ordering, failure paths and shared state. "
-            "For a concrete material evidence gap, identify the reachable case and smallest meaningful check. "
-            "Reuse valid evidence and suggest simplifications that preserve behavior. "
-            "High/medium findings are blocking; low findings are advisory. Focus follow-ups on changes and prior blockers."))
+        command.add_argument("--message", help="Optional task-specific question for the native reviewer")
         if action == "review":
             command.add_argument("--resume", type=Path)
         else:
