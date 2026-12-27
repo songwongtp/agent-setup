@@ -332,8 +332,12 @@ class InstallTests(unittest.TestCase):
         (upstream / "LICENSE").write_text("Fixture license")
         (scripts / "runner.py").write_text(
             "import json, os, pathlib, sys\n"
-            "config = pathlib.Path(os.environ['COUNCIL_HOME']) / 'config.json'\n"
-            "print(json.dumps({'args': sys.argv[1:], 'config': json.loads(config.read_text())}))\n"
+            "class RunError(Exception): pass\n"
+            "def validate_review(response): return response\n"
+            "def snapshot(repo, base): return {'sha256': 'fixture-snapshot'}\n"
+            "if __name__ == '__main__':\n"
+            "    config = pathlib.Path(os.environ['COUNCIL_HOME']) / 'config.json'\n"
+            "    print(json.dumps({'args': sys.argv[1:], 'config': json.loads(config.read_text())}))\n"
         )
         (scripts / "ask.py").write_text((scripts / "runner.py").read_text())
         (scripts / "watch.py").write_text("# fixture viewer\n")
@@ -357,7 +361,6 @@ class InstallTests(unittest.TestCase):
         self.assertTrue((self.repo / ".managed/bin/council").is_file())
         args = [*wrapper, "review", "--host", "codex", "--repo", str(self.repo),
                 "--plan", str(self.repo / "AGENTS.md"), "--artifacts", str(self.repo.parent / "review")]
-        engineering_message = "Apply the applicable AGENTS.md and project engineering instructions supplied with the review."
         selections = (("astra", "codex", "gpt-6.3-astra"), ("opus", "claude", "opus"))
         with ThreadPoolExecutor(max_workers=2) as pool:
             outputs = list(pool.map(lambda selection: subprocess.check_output(
@@ -368,7 +371,7 @@ class InstallTests(unittest.TestCase):
                 self.assertEqual(data["args"][data["args"].index("--reviewer") + 1], seat)
                 self.assertEqual(data["args"][data["args"].index("--model") + 1], model)
                 self.assertEqual(data["args"][data["args"].index("--effort") + 1], "xhigh")
-                self.assertEqual(data["args"][data["args"].index("--message") + 1], engineering_message)
+                self.assertNotIn("--message", data["args"])
                 self.assertEqual(data["config"]["seats"], ["codex", "claude"])
                 self.assertFalse(data["config"]["build_connectors"])
         roles = json.loads(subprocess.check_output(
@@ -384,7 +387,25 @@ class InstallTests(unittest.TestCase):
         ))["args"]
         self.assertEqual(inspection[inspection.index("--model") + 1], "gpt-6-luna")
         self.assertEqual(inspection[inspection.index("--inspector") + 1], "codex")
-        self.assertEqual(inspection[inspection.index("--message") + 1], engineering_message)
+        self.assertNotIn("--message", inspection)
+        message = "Check the revised assumption."
+        explicit = json.loads(subprocess.check_output([*args, "--message", message], env=self.env, text=True))["args"]
+        self.assertEqual(explicit[explicit.index("--message") + 1], message)
+        plan = self.repo / "AGENTS.md"
+        review = self.repo.parent / "native-review.json"
+        review.write_text(json.dumps({
+            "status": "completed", "exit_code": 0, "mode": "inspect", "provider": "codex",
+            "requested_model": "gpt-6-luna", "requested_effort": "xhigh", "repo": str(self.repo.resolve()),
+            "plan": str(plan.resolve()), "plan_sha256": hashlib.sha256(plan.read_bytes()).hexdigest(),
+            "snapshot": {"base": "fixture-base", "sha256": "fixture-snapshot"},
+            "response": {"verdict": "REVISE", "summary": "Native low-severity revision request",
+                         "findings": [{"id": "L1", "severity": "low", "path": "fixture.py",
+                                       "evidence": "Fixture finding", "fix": "Fixture correction"}],
+                         "coverage": ["Fixture"], "limitations": []},
+        }))
+        report = subprocess.check_output([*wrapper, "report", str(review), "--reviewer", "luna",
+                                          "--repo", str(self.repo), "--plan", str(plan)], env=self.env, text=True)
+        self.assertTrue(report.startswith("Verdict: REVISE\n"))
         scratch = self.repo.parent / "planner scratch"
         scratch.mkdir()
         planner = [*wrapper, "planner", "--host", "codex", "--brief", str(self.repo / "AGENTS.md"),

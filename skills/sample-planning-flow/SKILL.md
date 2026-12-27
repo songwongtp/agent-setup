@@ -33,7 +33,7 @@ For existing projects, inspect relevant code, dependencies, callers and writers 
 
 Discover relevant skills through the host's catalog and the other seats' documented skill locations when accessible. Record only relevant proposed dependencies. Installed is not the same as usable: a guest runs headless and may not have the host's connectors, browser, credentials or skills. Verify a required build capability with one small real call before the plan relies on it.
 
-Respect the project's conventions and selected committed revision. Include local edits when the user asks. Verify consequential external assumptions against official documentation, release notes or upstream source for the intended versions. Record the sources and limitations with the assumptions.
+Respect the project's conventions and selected revision. Include local edits when the user asks.
 
 **End the phase with one assumptions ledger**, with source paths or research links, presented once as a batch:
 
@@ -75,11 +75,10 @@ Derive proof commands from the repository when possible. Ask only when what coun
 
 ### Task sizing and acceptance
 
-- One cohesive, independently verifiable outcome per PR. Record its outcome, scope, exclusions, owning packages or contracts, expected PR impact and rationale, implementation and verification complexity, acceptance criteria, proof commands, expected results and prerequisites.
-- Put risky prerequisites first. Introduce and verify shared contracts in their owning PRs. Prefer working vertical slices and incremental integration. Name shared interfaces and their owners. Split high-complexity work along meaningful dependency or acceptance boundaries, or explain why it must stay together.
-- Resolve overlapping scope. Identify affected existing behavior, material failure paths, necessary fixtures and external authorization. Follow [native proof](../../workflows/proof.md) and the project's testing rules.
+- Split work into cohesive, independently verifiable PRs. For each, record scope and exclusions, owned contracts, dependencies, impact, implementation and verification complexity with rationale, acceptance criteria and proof.
+- Resolve risky prerequisites early, verify shared contracts in their owning PRs and integrate incrementally. Justify large tasks that must stay cohesive. Identify required fixtures and authorization.
 
-Use the project's task ID convention and keep IDs stable across revisions. Check the dependency graph for cycles and missing prerequisites. Generate a top-down Mermaid diagram from the plan. Refresh it before the next review when task IDs or dependencies change. Use Archify for an additional interactive diagram when requested and available, matching the final approved plan.
+Use stable project task IDs. Check dependencies for cycles and missing prerequisites. Keep a top-down Mermaid diagram aligned with the reviewed plan. Use Archify when requested and available.
 
 With `mode=review`, load the supplied plan and approved brief, fill only material gaps with the user as needed, and go straight to review. Reuse the brief approval when its scope remains valid.
 

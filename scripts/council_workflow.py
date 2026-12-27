@@ -109,13 +109,10 @@ def council_call(args):
             command += ["--approval", args.approval]
         else:
             provider, model = (REVIEWERS if action == "review" else INSPECTORS)[args.reviewer]
-            message = "\n\n".join(filter(None, (
-                "Apply the applicable AGENTS.md and project engineering instructions supplied with the review.",
-                args.message,
-                headless_style(provider, args.repo),
-            )))
             command += ["--model", model, "--effort", EFFORT, "--artifacts", args.artifacts,
-                        "--timeout", str(args.timeout), "--message", message]
+                        "--timeout", str(args.timeout)]
+            if args.message:
+                command += ["--message", args.message]
             if action == "review":
                 command += ["--reviewer", provider]
                 if args.resume:
@@ -178,9 +175,6 @@ def report(path, reviewer, repo, plan):
         raise ValueError(str(error)) from error
     findings = response["findings"]
     verdict = response["verdict"]
-    blocking = any(finding["severity"] in ("high", "medium") for finding in findings)
-    if verdict != "BLOCKED" and (verdict == "REVISE") != blocking:
-        raise ValueError("Inspection verdict conflicts with the material findings; request clarification")
     lines = [f"Verdict: {verdict}", "", "## Summary", response["summary"], "", "## Findings"]
     for finding in findings:
         severity = finding["severity"]

@@ -47,13 +47,11 @@ Capture the pre-build commit before changing code. For a new project, establish 
 
 When moving to a worktree, re-review the copied plan in that worktree before using its approval there; approval is bound to the repository path. Resolve source paths against the build worktree so the builder cannot accidentally target the original checkout. A worktree is isolation for diffs, not an operating-system sandbox.
 
-**For bugs**, establish the smallest reliable reproduction where feasible, check plausible causes, fix the confirmed root cause and verify the corrected behavior. Record uncertainty if reproduction is impractical. Verify consequential external capability and API assumptions against official documentation, release notes or upstream source for the intended versions. Implement through existing interfaces.
-
 ### Verify and inspect
 
 Read all changes relative to the pre-build commit, including staged changes, deletions, binary assets and untracked files. For changed tests, check that assertions express the acceptance criteria or valid regressions rather than merely confirming whatever the implementation happens to do. Existing necessary regression tests need not correspond to a new spec sentence. Run the agreed proof commands yourself, and add relevant manual/visual verification when the deliverable calls for it.
 
-Apply `AGENTS.md` and project simplification and testing guidance during the changed-file review. Follow the [shared proof evidence requirements](../../workflows/proof.md) and resolve known material implementation failures before inspection.
+Retain the [proof evidence](../../workflows/proof.md) for inspection.
 
 Have the result inspected by a seat that did not build it, in a **fresh** `inspect` session. Use the [managed inspection commands](../../workflows/council.md#implementation-inspection).
 
@@ -63,9 +61,7 @@ The runner supplies the tracked diff plus a manifest of all changed and untracke
 
 Reinspection after accepted fixes also uses a fresh session. The inspection is advice you arbitrate, as in the plan review: fix each finding and rerun the affected proof checks, or reject it with a reason. Log findings and dispositions. When a change requires a material plan or requirements change, obtain renewed independent review and human approval before relying on changed acceptance criteria.
 
-**Convergence checkpoint.** Our checkpoint replaces the native fixed inspection and fix budgets. After every three unsuccessful code-review rounds, compare the unresolved findings and progress. Continue if a focused correction can make meaningful progress. If progress has stalled, the task needs a material scope change, or it needs splitting, present the evidence and the decision to the user.
-
-A checkpoint cannot grant approval. An inspection applies to the recorded snapshot only. Later edits invalidate it. Proceed to Phase 1 when its conditions hold.
+Stop at the configured [fix and inspection budgets](../../workflows/council.md#tunables). Report unresolved findings rather than claiming approval. An inspection applies to the recorded snapshot only. Later edits invalidate it. Proceed to Phase 1 when its conditions hold.
 
 ---
 
@@ -189,5 +185,5 @@ Stop and report in any of the following cases.
 - Requirements are materially ambiguous.
 - An external agent cannot execute successfully.
 - Required verification cannot pass.
-- A convergence reassessment establishes that meaningful progress has stalled or a material split or scope decision is needed.
+- The native fix or inspection budget is exhausted, or a material split or scope decision is needed.
 - Luna requires human intervention and the PR handoff in Phase 2 is complete.
