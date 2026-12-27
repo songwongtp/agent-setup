@@ -9,7 +9,7 @@ import unittest
 
 
 REPO = Path(__file__).resolve().parents[1]
-RUNNER = REPO / "skills/sample-planning-flow/scripts/run_agent.py"
+RUNNER = REPO / "skills/plan-flow/scripts/run_agent.py"
 RENDERER = REPO / "skills/task-flow/scripts/render_report.py"
 COUNCIL = REPO / "scripts/council_workflow.py"
 

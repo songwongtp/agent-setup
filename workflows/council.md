@@ -4,7 +4,7 @@
 
 The custom skills contain the applicable Council Loop phases from revision `e254e9cb8c26b9974e1a835d37f5a91e75939c36`. Follow those instructions directly. The [upstream MIT license](native-council/UPSTREAM-LICENSE) and supporting formats are included with the configuration. The pinned optional runtime supplies the original executable scripts.
 
-Use `sample-planning-flow` Phases 0–2 for planning and `task-flow` Phase 0 for building and inspection (native Loop Phase 3). The other task-flow phases cover the Luna and PR handoff. The custom skills supply brief approval, PR sizing, planner count and selected models. Native review budgets and reviewer prompts apply. Use the commands below for the managed runner and role selection. Do not activate other Council levels, set up connectors, change provider preferences or use Gemini. A new provider or extra sharing requires the applicable user authorization.
+Use `plan-flow` Phases 0–2 for planning and `task-flow` Phase 0 for building and inspection (native Loop Phase 3). The other task-flow phases cover the Luna and PR handoff. The custom skills supply brief approval, PR sizing, planner count and selected models. Native review budgets and reviewer prompts apply. Use the commands below for the managed runner and role selection. Do not activate other Council levels, set up connectors, change provider preferences or use Gemini. A new provider or extra sharing requires the applicable user authorization.
 
 Apply the task-flow standing authorization in `AGENTS.md` for scoped Astra, Opus and Luna reviews, including follow-ups. For planning-only work or packets outside that grant, obtain the required sharing authorization before sending. Include applicable `AGENTS.md` and project engineering instructions in every planner/reviewer packet. Keep credentials, private account data and unrelated material out of packets, rooms and logs. Reviewers remain read-only.
 
@@ -82,7 +82,7 @@ Run the host and all additional GPT-6.2 Sol planners at `xhigh` (the Claude host
 
 #### Native plan-writing instructions
 
-Use the [embedded plan-writing instructions](../skills/sample-planning-flow/SKILL.md#draft-the-plan) beginning “Write the resolved `PLAN_FILE` with:” through “Ask only when what counts as success remains unclear.” Give that passage to every planner verbatim, with the approved requirements, applicable `AGENTS.md`, repository instructions and evidence. For a multi-task plan, add the [PR-sizing criteria](../skills/sample-planning-flow/SKILL.md#task-sizing-and-acceptance). The host handles recon, requirement questions and approval.
+Use the [embedded plan-writing instructions](../skills/plan-flow/SKILL.md#draft-the-plan) beginning “Write the resolved `PLAN_FILE` with:” through “Ask only when what counts as success remains unclear.” Give that passage to every planner verbatim, with the approved requirements, applicable `AGENTS.md`, repository instructions and evidence. For a multi-task plan, add the [PR-sizing criteria](../skills/plan-flow/SKILL.md#task-sizing-and-acceptance). The host handles recon, requirement questions and approval.
 
 Save the host's draft before review. Keep the initial alternatives as evidence alongside it and use the same review and approval gate for every planner count.
 
@@ -97,7 +97,7 @@ Omit `--room` for a fresh standalone planning call. Wait for exit zero and JSON 
 
 ### Plan review
 
-Follow Phase 2 in `sample-planning-flow` and the [selected review limit](#tunables). Planned work requires independent approval of the exact plan and explicit human approval.
+Follow Phase 2 in `plan-flow` and the [selected review limit](#tunables). Planned work requires independent approval of the exact plan and explicit human approval.
 
 Use Council's formal review of the saved host plan when the runtime is installed. The wrapper uses the original native prompt. Supply the relevant repository instructions with the feedback. Use `--message` only for a specific host question. Without Council, follow the [local fallback](#local-fallback).
 
@@ -146,10 +146,10 @@ Omit the room for a non-Live static reviewer. The upstream runner hashes its com
 
 ## Local fallback
 
-The original native instructions apply even without Council's optional runtime. Resolve the local [agent runner](../skills/sample-planning-flow/scripts/run_agent.py) from the canonical repository. Use unique evidence directories within an existing private directory for additional Sol planners.
+The original native instructions apply even without Council's optional runtime. Resolve the local [agent runner](../skills/plan-flow/scripts/run_agent.py) from the canonical repository. Use unique evidence directories within an existing private directory for additional Sol planners.
 
 ```sh
-python3 "$repo_dir/skills/sample-planning-flow/scripts/run_agent.py" codex --model gpt-6.2-sol --reasoning-effort xhigh --evidence-dir "$evidence_dir/planner-1" < "$planner_prompt" > "$planner_draft"
+python3 "$repo_dir/skills/plan-flow/scripts/run_agent.py" codex --model gpt-6.2-sol --reasoning-effort xhigh --evidence-dir "$evidence_dir/planner-1" < "$planner_prompt" > "$planner_draft"
 ```
 
 For direct plan review or inspection, use the original native reviewer instructions below, with the task-specific plan, evidence, applicable project instructions and prior dispositions. Codex review runs in a read-only CLI session:

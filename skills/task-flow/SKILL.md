@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Task flow
 
-Task flow starts with the build and inspection instructions from native Council Loop Phase 3, followed by our Luna approval and PR handoff. Read [the shared integration](../../workflows/council.md) for the selected roles, tunables, authorization and managed commands. Follow the applicable `AGENTS.md` and project instructions. For complex standalone tasks, use the planning phases in `sample-planning-flow` during preflight.
+Task flow starts with the build and inspection instructions from native Council Loop Phase 3, followed by our Luna approval and PR handoff. Read [the shared integration](../../workflows/council.md) for the selected roles, tunables, authorization and managed commands. Follow the applicable `AGENTS.md` and project instructions. For complex standalone tasks, use the planning phases in `plan-flow` during preflight.
 
 | Phase | Who | Result |
 |---|---|---|
@@ -33,9 +33,9 @@ Use the current worktree unless the user instructs otherwise. Preserve unrelated
 
 ## Preflight: Approved plan and task scope
 
-Reuse the approved plan and selected task from `sample-planning-flow` when supplied. Verify its [approved identity](../../workflows/council.md#approved-plan-handoff), scope, prerequisites and current assumptions. Record the selected task ID and directly relevant shared contracts in the task record. Material changes require renewed review and human approval.
+Reuse the approved plan and selected task from `plan-flow` when supplied. Verify its [approved identity](../../workflows/council.md#approved-plan-handoff), scope, prerequisites and current assumptions. Record the selected task ID and directly relevant shared contracts in the task record. Material changes require renewed review and human approval.
 
-For standalone work that materially affects lifecycle, shared state, migrations, external trust boundaries or public compatibility contracts, use [recon, requirements and plan review](../sample-planning-flow/SKILL.md#phase-0-recon) with the selected task scope. Use the approved task scope as the requirements input, and obtain renewed approval for material requirements changes. Use the native planning instructions and shared planner lineup. Complete the [approved plan handoff](../../workflows/council.md#approved-plan-handoff). Routine bounded tasks can proceed from their approved scope and a reproduction when applicable. Save a scoped work order with the task, acceptance criteria and agreed proof for the inspector. Reuse an approved plan when one exists.
+For standalone work that materially affects lifecycle, shared state, migrations, external trust boundaries or public compatibility contracts, use [recon, requirements and plan review](../plan-flow/SKILL.md#phase-0-recon) with the selected task scope. Use the approved task scope as the requirements input, and obtain renewed approval for material requirements changes. Use the native planning instructions and shared planner lineup. Complete the [approved plan handoff](../../workflows/council.md#approved-plan-handoff). Routine bounded tasks can proceed from their approved scope and a reproduction when applicable. Save a scoped work order with the task, acceptance criteria and agreed proof for the inspector. Reuse an approved plan when one exists.
 
 ## Phase 0: Build and inspect
 

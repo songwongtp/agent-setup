@@ -1,9 +1,9 @@
 ---
-name: sample-planning-flow
+name: plan-flow
 description: Prepare an approved requirements brief and a dependency-aware implementation plan using the host, configurable independent Sol planners and Astra plan review. Use when the user requests the planning council.
 ---
 
-# Sample planning flow
+# Plan flow
 
 Council Loop, Phases 0–2, with our brief approval, independent planners and PR-sized task requirements. Read [the shared integration](../../workflows/council.md) for role selection, authorization, tunables and managed commands. Follow the applicable `AGENTS.md` and project instructions. The native instructions are included below, with the custom requirements in their relevant phases.
 

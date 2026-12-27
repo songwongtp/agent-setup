@@ -42,8 +42,10 @@ class Installer:
     def managed_skill(self, destination):
         if not destination.is_symlink():
             return False
-        source = destination.parent / os.readlink(destination)
-        return Path(os.path.abspath(source)).is_relative_to(self.cache / "skills" / destination.name)
+        source = Path(os.path.abspath(destination.parent / os.readlink(destination)))
+        if destination.name == "sample-planning-flow" and source == self.repo / "skills/sample-planning-flow":
+            return True
+        return source.is_relative_to(self.cache / "skills" / destination.name)
 
     def link(self, source, destination, name):
         if not source.exists():

@@ -59,7 +59,7 @@ class InstallTests(unittest.TestCase):
         instructions = self.home / ".codex/AGENTS.md"
         skills = self.home / ".agents/skills"
         self.assert_link(instructions, "AGENTS.md")
-        for name in ("sample-planning-flow", "task-flow", "cleanup"):
+        for name in ("plan-flow", "task-flow", "cleanup"):
             self.assert_link(skills / name, f"skills/{name}")
         self.assertFalse((self.home / ".claude").exists())
 
@@ -75,7 +75,7 @@ class InstallTests(unittest.TestCase):
     def test_existing_files_duplicates_and_dangling_links(self):
         codex = self.home / "custom codex"
         self.env["CODEX_HOME"] = str(codex)
-        legacy = codex / "skills/sample-planning-flow"
+        legacy = codex / "skills/plan-flow"
         legacy.mkdir(parents=True)
         (legacy / "SKILL.md").write_text("Previous planner")
         (codex / "AGENTS.md").write_text("Previous instructions")
@@ -91,16 +91,16 @@ class InstallTests(unittest.TestCase):
         self.install()
 
         self.assert_link(codex / "AGENTS.md", "AGENTS.md")
-        self.assert_link(legacy, "skills/sample-planning-flow")
+        self.assert_link(legacy, "skills/plan-flow")
         self.assert_link(shared / "task-flow", "skills/task-flow")
         self.assertFalse(duplicate.exists())
-        self.assertFalse((shared / "sample-planning-flow").exists())
+        self.assertFalse((shared / "plan-flow").exists())
         self.assertEqual((unrelated / "SKILL.md").read_text(), "Unrelated")
 
         backups = self.home / ".agent-setup-backups"
         backup, = backups.iterdir()
         self.assertEqual((backup / "codex/AGENTS.md").read_text(), "Previous instructions")
-        self.assertEqual((backup / "codex/skills/sample-planning-flow/SKILL.md").read_text(), "Previous planner")
+        self.assertEqual((backup / "codex/skills/plan-flow/SKILL.md").read_text(), "Previous planner")
         self.assertEqual((backup / "codex/skills/task-flow/SKILL.md").read_text(), "Duplicate task flow")
         self.assertEqual(os.readlink(backup / "agents/skills/task-flow"), "old-missing-target")
         self.install()
@@ -113,7 +113,7 @@ class InstallTests(unittest.TestCase):
         self.install("--claude")
         self.assertFalse((self.home / ".codex").exists())
         self.assert_link(claude / "CLAUDE.md", "AGENTS.md")
-        self.assert_link(claude / "skills/sample-planning-flow", "skills/sample-planning-flow")
+        self.assert_link(claude / "skills/plan-flow", "skills/plan-flow")
         self.assert_link(claude / "skills/task-flow", "skills/task-flow")
         backup, = (self.home / ".agent-setup-backups").iterdir()
         self.assertEqual((backup / "claude/CLAUDE.md").read_text(), "Previous Claude instructions")
@@ -199,7 +199,7 @@ class InstallTests(unittest.TestCase):
             source.update(repository=upstream.as_uri(), revision=revision)
         self.write_manifest()
 
-        defaults = {"sample-planning-flow", "task-flow", "cleanup", "archify", "caveman"}
+        defaults = {"plan-flow", "task-flow", "cleanup", "archify", "caveman"}
         selections = {
             "code-simplification": {"code-simplification"},
             "source-driven-development": {"source-driven-development", "security-and-hardening"},
@@ -357,7 +357,7 @@ class InstallTests(unittest.TestCase):
 
         self.install("--both", "--tool", "council")
         for directory in (self.home / ".agents/skills", self.home / ".claude/skills"):
-            self.assertEqual({path.name for path in directory.iterdir()}, {"sample-planning-flow", "task-flow", "cleanup"})
+            self.assertEqual({path.name for path in directory.iterdir()}, {"plan-flow", "task-flow", "cleanup"})
         self.assertTrue((self.repo / ".managed/bin/council").is_file())
         args = [*wrapper, "review", "--host", "codex", "--repo", str(self.repo),
                 "--plan", str(self.repo / "AGENTS.md"), "--artifacts", str(self.repo.parent / "review")]
